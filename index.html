@@ -198,6 +198,8 @@
     .zone.blocked { fill: var(--blocked-fill); stroke: var(--blocked-stroke); stroke-dasharray: 6 4; stroke-width: 2; }
     .zone-title { fill: #111827; font-size: 24px; font-weight: 800; pointer-events: none; }
     .zone-sub { fill: #374151; font-size: 13.5px; font-weight: 600; pointer-events: none; }
+    .zone-sub-time { fill: #991b1b; font-size: 13px; font-weight: 700; pointer-events: none; }
+    .zone-sub-unit { fill: #1f2937; font-size: 13.5px; font-weight: 700; pointer-events: none; }
     .pillar { fill: var(--pillar); stroke: #ffffff; stroke-width: 1.5; pointer-events: none; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -248,7 +250,7 @@
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50;
     }
     .progress-backdrop {
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.58);
@@ -275,20 +277,24 @@
     .progress-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
     .modal {
-      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
-      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+      width: 100%; max-width: 500px; max-height: 92dvh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
     }
+    .modal input, .modal select { padding: 5px 8px; height: 32px; font-size: 13px; }
     .modal-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .modal textarea { resize: vertical; min-height: 68px; }
-    .unit-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .equip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
+    .modal textarea { resize: vertical; min-height: 44px; padding: 6px 8px; font-size: 12.5px; }
+    .unit-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .unit-presets .mini-btn { padding: 2px 7px; font-size: 11px; }
+    .equip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 2px; }
     .equip-item {
-      display: flex; align-items: center; gap: 6px; padding: 7px 9px;
-      border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
+      padding: 6px 4px; min-height: 36px; text-align: center;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+      font-size: 11.5px; line-height: 1.2; color: var(--text); cursor: pointer;
     }
-    .equip-item input { margin: 0; cursor: pointer; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 4px; }
+    .equip-item input { margin: 0; width: 13px; height: 13px; flex-shrink: 0; cursor: pointer; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 2px; }
 
     .rec-map-box, .rec-dates-box {
       border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg);
@@ -512,14 +518,16 @@
         <input id="unitInput" placeholder="自行輸入或點選下方預設（例如：個人內借）" oninput="syncUnitPresetActive()" />
         <div class="unit-presets" id="unitPresets"></div>
       </label>
-      <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
-      <label>預估人數 <input id="headcountInput" type="number" min="1" placeholder="請輸入人數" /></label>
+      <div class="modal-row2">
+        <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
+        <label>預估人數 <input id="headcountInput" type="number" min="1" placeholder="請輸入人數" /></label>
+      </div>
       <label>用途 <input id="purposeInput" placeholder="例如：小組聚會、練團、講座、拍攝" /></label>
       <div>
-        <div class="quick-label" style="margin-bottom:4px;">器材需求（預留擴充）</div>
+        <div class="quick-label" style="margin-bottom:3px;">器材需求</div>
         <div class="equip-grid" id="equipBox"></div>
       </div>
-      <label>備註 <textarea id="notesInput" placeholder="例如：需提早開冷氣、桌椅擺設需求、鑰匙領還說明"></textarea></label>
+      <label>備註 <textarea id="notesInput" placeholder="例如：需提早開冷氣、桌椅擺設、鑰匙領還"></textarea></label>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeModal()">取消</button>
         <button type="button" class="btn" onclick="submitBooking()">確認送出</button>
@@ -1271,16 +1279,35 @@
         const shape = document.createElementNS('http://www.w3.org/2000/svg', z.path ? 'path' : 'rect');
         if (z.path) shape.setAttribute('d', z.path);
         else { shape.setAttribute('x', z.x); shape.setAttribute('y', z.y); shape.setAttribute('width', z.w); shape.setAttribute('height', z.h); shape.setAttribute('rx', 12); }
-        let cls = 'zone free', subText = z.sub;
+        let cls = 'zone free';
         const busy = getBusyInfo(z.id, floor);
-        if (busy) { cls = 'zone busy'; subText = `${busy.start}-${busy.end} ${busy.unit}`; }
+        if (busy) cls = 'zone busy';
         else if (floor === '1F') cls = z.mode === 'blocked' ? 'zone blocked' : 'zone special';
         else if (selected.has(z.id)) cls = 'zone selected';
         shape.setAttribute('class', cls); shape.onclick = () => handleZoneClick(z, busy);
         const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
-        const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t1.setAttribute('x', cx); t1.setAttribute('y', cy - 6); t1.setAttribute('text-anchor', 'middle'); t1.setAttribute('class', 'zone-title'); t1.textContent = z.label;
-        const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t2.setAttribute('x', cx); t2.setAttribute('y', cy + 18); t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('class', 'zone-sub'); t2.textContent = subText;
-        g.append(shape, t1, t2); layer.appendChild(g);
+        g.appendChild(shape);
+        if (busy) {
+          const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t1.setAttribute('x', cx); t1.setAttribute('y', cy - 22); t1.setAttribute('text-anchor', 'middle');
+          t1.setAttribute('class', 'zone-title'); t1.textContent = z.label;
+          const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t2.setAttribute('x', cx); t2.setAttribute('y', cy + 4); t2.setAttribute('text-anchor', 'middle');
+          t2.setAttribute('class', 'zone-sub-time'); t2.textContent = `${busy.start}–${busy.end}`;
+          const t3 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t3.setAttribute('x', cx); t3.setAttribute('y', cy + 25); t3.setAttribute('text-anchor', 'middle');
+          t3.setAttribute('class', 'zone-sub-unit'); t3.textContent = busy.unit;
+          g.append(t1, t2, t3);
+        } else {
+          const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t1.setAttribute('x', cx); t1.setAttribute('y', cy - 6); t1.setAttribute('text-anchor', 'middle');
+          t1.setAttribute('class', 'zone-title'); t1.textContent = z.label;
+          const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t2.setAttribute('x', cx); t2.setAttribute('y', cy + 18); t2.setAttribute('text-anchor', 'middle');
+          t2.setAttribute('class', 'zone-sub'); t2.textContent = z.sub;
+          g.append(t1, t2);
+        }
+        layer.appendChild(g);
       });
       updateDrawer();
     }
