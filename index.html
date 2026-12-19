@@ -31,100 +31,116 @@
       font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 110px;
+      padding-bottom: 108px;
     }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 12px 14px; }
 
-    .page-header { text-align: center; margin: 4px 0 12px; }
-    .page-header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+    .page-header { text-align: center; margin: 0 0 8px; }
+    .page-header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
 
     .nav-bar {
       display: grid;
       grid-template-columns: 2fr 2fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
     .nav-btn {
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
       border: 1px solid var(--line);
       background: var(--panel);
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 42px;
+      min-height: 36px;
     }
     .nav-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
-    .nav-btn-menu {
-      font-size: 18px;
-      line-height: 1;
-      letter-spacing: 0;
-    }
-
-    .live-banner {
-      display: flex; align-items: center; gap: 10px;
-      background: #ffffff; border: 1px solid var(--line); border-left: 4px solid var(--free-stroke);
-      border-radius: 12px; padding: 10px 14px; margin-top: 14px;
-      font-size: 13.5px; line-height: 1.45; color: #4b5563;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-    }
-    .live-banner.has-busy { border-left-color: var(--busy-stroke); }
-    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--free-stroke); flex-shrink: 0; }
-    .live-banner.has-busy .live-dot { background: var(--busy-stroke); }
+    .nav-btn-menu { font-size: 17px; line-height: 1; }
 
     .controls-card, .card {
       background: var(--panel); border: 1px solid var(--line);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
-    .controls { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 10px; }
+    .controls {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr 0.9fr auto;
+      gap: 6px;
+      align-items: end;
+    }
+    .allday-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .allday-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .allday-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
     .quick-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
     }
     .quick-label { font-size: 12px; color: var(--muted); }
     .chip-btn {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
     }
     .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
     .chip-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 500; }
+    label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
     select, input, textarea, .date-trigger {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit;
+      border-radius: 8px; padding: 6px 7px; font-size: 13px; font-family: inherit;
     }
-    select, .date-trigger { height: 38px; }
+    select, .date-trigger { height: 34px; }
     .date-trigger {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      width: 100%; font-weight: 600; cursor: pointer; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      width: 100%; font-weight: 600; cursor: pointer; text-align: left; white-space: nowrap;
+    }
+    .date-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; }
+
+    @media (max-width: 520px) {
+      .controls {
+        grid-template-columns: 1.25fr 0.85fr 0.85fr auto;
+        gap: 5px;
+      }
+      select, .date-trigger { padding: 6px 5px; font-size: 12.5px; }
+      .allday-btn { padding: 0 8px; font-size: 12px; }
     }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
     .tab {
-      flex: 1; padding: 11px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--panel); color: var(--muted); cursor: pointer; font-weight: 600;
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13px;
     }
     .tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
     .plan-card {
       background: var(--panel); border: 1px solid var(--line);
-      border-radius: 16px; padding: 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      border-radius: 14px; padding: 10px 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; justify-content: center; }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid transparent; }
-    svg { width: 100%; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; justify-content: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid transparent; }
+    svg { width: 100%; max-height: calc(100dvh - 300px); height: auto; display: block; margin: 0 auto; }
     .zone { cursor: pointer; transition: 0.15s; }
     .zone.free { fill: var(--free-fill); stroke: var(--free-stroke); stroke-width: 2; stroke-dasharray: 6 4; }
     .zone.free:hover { stroke: var(--accent); }
@@ -136,11 +152,13 @@
     .zone-sub { fill: #4b5563; font-size: 12.5px; pointer-events: none; }
     .pillar { fill: var(--pillar); stroke: #ffffff; stroke-width: 1.5; pointer-events: none; }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .check-inline { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+    .check-inline input { margin: 0; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 10px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     th { color: var(--muted); font-weight: 700; background: var(--bg); white-space: nowrap; }
     .badge-zone {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
@@ -154,26 +172,30 @@
     }
     .detail-note { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
     details summary { cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-    .lock-box { max-width: 360px; margin: 24px auto; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    .lock-box { max-width: 360px; margin: 20px auto; text-align: center; display: flex; flex-direction: column; gap: 10px; }
     .err-msg { color: #dc2626; font-size: 13px; min-height: 18px; }
 
     .drawer {
       position: fixed; left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
-      border-top: 1px solid var(--line); padding: 12px 16px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line); padding: 8px 14px 10px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
-    .drawer-inner {
-      max-width: 820px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px;
+    .drawer-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
+    .live-strip {
+      display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--free-stroke); flex-shrink: 0; }
+    .live-strip.has-busy .live-dot { background: var(--busy-stroke); }
+    .drawer-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
     .btn {
       background: var(--accent); color: #fff; border: none;
-      border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer;
+      border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
     .btn-ghost {
       background: transparent; color: var(--muted); border: 1px solid var(--line);
-      border-radius: 10px; padding: 7px 12px; cursor: pointer; font-weight: 600;
+      border-radius: 10px; padding: 6px 11px; cursor: pointer; font-weight: 600; white-space: nowrap;
     }
 
     .modal-backdrop {
@@ -200,10 +222,7 @@
       width: 100%; height: 10px; border-radius: 999px;
       background: var(--bg); overflow: hidden; border: 1px solid var(--line);
     }
-    .progress-bar-fill {
-      height: 100%; width: 0%; background: var(--accent);
-      transition: width 0.25s ease;
-    }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
     .progress-title { font-size: 16px; font-weight: 700; }
     .progress-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
@@ -222,7 +241,7 @@
     .equip-item input { margin: 0; cursor: pointer; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 4px; }
 
-    .rec-map-box {
+    .rec-map-box, .rec-dates-box {
       border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg);
     }
     .rec-map-head {
@@ -235,21 +254,14 @@
       background: var(--panel); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
     .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .rec-svg { max-height: none; }
     .rec-svg .zone-title { font-size: 24px; }
-    .rec-svg .zone-sub { font-size: 14px; }
-    .rec-dates-box {
-      border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg);
-    }
-    .rec-dates-list {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 116px; overflow-y: auto;
-    }
+    .rec-dates-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 116px; overflow-y: auto; }
     .date-pill {
       padding: 4px 9px; border-radius: 999px; border: 1px solid #bfdbfe;
       background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .date-pill.excluded {
-      background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; text-decoration: line-through;
-    }
+    .date-pill.excluded { background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; text-decoration: line-through; }
 
     .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cal-title { font-size: 16px; font-weight: 700; }
@@ -292,19 +304,20 @@
               <span>📅</span>
             </button>
           </label>
-          <label>開始時間 <select id="startInput"></select></label>
-          <label>結束時間 <select id="endInput"></select></label>
+          <label>開始 <select id="startInput"></select></label>
+          <label>結束 <select id="endInput"></select></label>
+          <button type="button" class="allday-btn" id="btnAllDay" onclick="setAllDay()">全天</button>
         </div>
         <div class="quick-bar">
-          <span class="quick-label">快速切換：</span>
-          <button class="chip-btn" id="btnToday" onclick="goToday()">回到現在（今天）</button>
-          <button class="chip-btn" id="btnTomorrow" onclick="goTomorrow()">明天</button>
+          <span class="quick-label">快速：</span>
+          <button type="button" class="chip-btn" id="btnToday" onclick="goToday()">今天</button>
+          <button type="button" class="chip-btn" id="btnTomorrow" onclick="goTomorrow()">明天</button>
         </div>
       </div>
 
       <div class="tabs">
-        <button class="tab active" id="tabB1" onclick="switchFloor('B1')">B1 場地（可複選）</button>
-        <button class="tab" id="tab1F" onclick="switchFloor('1F')">1F 空間（暫時保留區）</button>
+        <button type="button" class="tab active" id="tabB1" onclick="switchFloor('B1')">B1 場地（可複選）</button>
+        <button type="button" class="tab" id="tab1F" onclick="switchFloor('1F')">1F 空間（暫時保留區）</button>
       </div>
 
       <div class="plan-card">
@@ -324,11 +337,6 @@
           </g>
         </svg>
       </div>
-
-      <div class="live-banner" id="liveBanner">
-        <span class="live-dot"></span>
-        <span id="liveText">讀取當下場地使用權中...</span>
-      </div>
     </section>
 
     <section id="pagePublic" style="display:none;">
@@ -337,6 +345,7 @@
           <strong>全部借用資訊</strong>
           <div class="filters">
             <input type="date" id="publicDateFilter" onchange="renderPublicLog()" />
+            <label class="check-inline"><input type="checkbox" id="publicShowPast" onchange="renderPublicLog()" />顯示已結束</label>
             <button type="button" class="btn-ghost" onclick="clearPublicFilter()">全部日期</button>
           </div>
         </div>
@@ -359,7 +368,7 @@
       <div class="card" id="adminLockCard">
         <div class="lock-box">
           <strong>管理查詢驗證</strong>
-          <span class="quick-label">請輸入基本密碼檢視完整借用流水</span>
+          <span class="quick-label">請輸入「管理者密碼」檢視完整借用資訊</span>
           <input type="password" id="adminPinInput" placeholder="輸入密碼" onkeydown="if(event.key==='Enter') unlockAdmin()" />
           <div class="err-msg" id="adminErr"></div>
           <button type="button" class="btn" onclick="unlockAdmin()">解鎖查詢</button>
@@ -371,6 +380,7 @@
           <strong>完整借用資料流水（管理視角）</strong>
           <div class="filters">
             <input type="text" id="adminSearchInput" placeholder="搜尋單位 / 姓名 / 用途 / 備註" oninput="renderAdminLog()" />
+            <label class="check-inline"><input type="checkbox" id="adminShowPast" checked onchange="renderAdminLog()" />含已結束</label>
             <button type="button" class="btn" onclick="openRecurringModal()">批量排程</button>
             <button type="button" class="btn-ghost" onclick="exportAdminCsv()">匯出 CSV</button>
             <button type="button" class="btn-ghost" onclick="lockAdmin()">鎖定</button>
@@ -395,9 +405,15 @@
   </div>
 
   <div class="drawer" id="mapDrawer">
-    <div class="drawer-inner">
-      <div id="summaryText">尚未選取 B1 區域</div>
-      <button class="btn" id="bookBtn" onclick="openModal()" disabled>填寫借用</button>
+    <div class="drawer-wrap">
+      <div class="live-strip" id="liveBanner">
+        <span class="live-dot"></span>
+        <span id="liveText">讀取當下場地使用權中...</span>
+      </div>
+      <div class="drawer-inner">
+        <div id="summaryText">尚未選取 B1 區域</div>
+        <button type="button" class="btn" id="bookBtn" onclick="openModal()" disabled>填寫借用</button>
+      </div>
     </div>
   </div>
 
@@ -440,8 +456,8 @@
       </div>
       <label>備註 <textarea id="notesInput" placeholder="例如：需提早開冷氣、桌椅擺設需求、鑰匙領還說明"></textarea></label>
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">取消</button>
-        <button class="btn" onclick="submitBooking()">確認送出</button>
+        <button type="button" class="btn-ghost" onclick="closeModal()">取消</button>
+        <button type="button" class="btn" onclick="submitBooking()">確認送出</button>
       </div>
     </div>
   </div>
@@ -496,7 +512,7 @@
             <rect class="pillar" x="348" y="212" width="26" height="14" rx="2" />
             <rect class="pillar" x="332" y="368" width="14" height="36" rx="2" />
             <rect class="pillar" x="150" y="596" width="24" height="14" rx="2" />
-            <rect class="pillar" x="368" y="596" width="26" height: 14" rx="2" />
+            <rect class="pillar" x="368" y="596" width="26" height="14" rx="2" />
           </g>
         </svg>
       </div>
@@ -524,7 +540,6 @@
     </div>
   </div>
 
-  <!-- 處理中進度跳窗 -->
   <div class="progress-backdrop" id="progressModal" aria-live="polite">
     <div class="progress-card">
       <div class="spinner"></div>
@@ -545,10 +560,7 @@
 
     function setProgress(show, title = '處理中...', current = 0, total = 0, sub = '') {
       const modal = document.getElementById('progressModal');
-      if (!show) {
-        modal.style.display = 'none';
-        return;
-      }
+      if (!show) { modal.style.display = 'none'; return; }
       document.getElementById('progressTitle').textContent = title;
       const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 35;
       document.getElementById('progressBarFill').style.width = `${pct}%`;
@@ -557,9 +569,7 @@
       modal.style.display = 'flex';
     }
 
-    function isApiConfigured() {
-      return Boolean(API_URL) && !API_URL.includes('你的部署ID');
-    }
+    function isApiConfigured() { return Boolean(API_URL) && !API_URL.includes('你的部署ID'); }
 
     function formatZonesLabel(zones) {
       const list = Array.isArray(zones) ? zones : [];
@@ -574,31 +584,46 @@
       return m ? m[1] : s.replace(/\s*GMT.*$/, '').slice(0, 16);
     }
 
+    function sortByUsageTime(a, b) {
+      const ac = a.status === 'cancelled' ? 1 : 0;
+      const bc = b.status === 'cancelled' ? 1 : 0;
+      if (ac !== bc) return ac - bc;
+      const da = `${a.date} ${a.start}`;
+      const db = `${b.date} ${b.start}`;
+      if (da !== db) return da.localeCompare(db);
+      return String(a.end || '').localeCompare(String(b.end || ''));
+    }
+
+    function isBookingPast(b) {
+      const now = getTaipeiNow();
+      if (b.date < now.date) return true;
+      if (b.date > now.date) return false;
+      return toMin(b.end || '00:00') <= now.mins;
+    }
+
     async function fetchPublicBookings() {
       if (!isApiConfigured()) return;
       try {
         const res = await fetch(`${API_URL}?view=public`);
         const data = await res.json();
         if (data.ok && Array.isArray(data.bookings)) {
-          bookings = data.bookings.filter(b => b.status !== 'cancelled').reverse();
+          bookings = data.bookings.filter(b => b.status !== 'cancelled').sort(sortByUsageTime);
           render();
           if (currentPage === 'public') renderPublicLog();
         }
-      } catch (err) {
-        console.warn('讀取公開流水失敗', err);
-      }
+      } catch (err) { console.warn('讀取公開流水失敗', err); }
     }
 
     async function fetchAdminBookings() {
       if (!isApiConfigured()) {
-        adminBookings = bookings.slice();
+        adminBookings = bookings.slice().sort(sortByUsageTime);
         renderAdminLog();
         return;
       }
       const res = await fetch(`${API_URL}?view=admin&pin=${encodeURIComponent(ADMIN_PIN)}`);
       const data = await res.json();
       if (data.ok && Array.isArray(data.bookings)) {
-        adminBookings = data.bookings.reverse();
+        adminBookings = data.bookings.sort(sortByUsageTime);
         renderAdminLog();
       } else {
         alert('管理資料讀取失敗：' + (data.error || '請確認密碼或部署權限'));
@@ -652,9 +677,9 @@
       return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
     }
 
-    function formatDateWithWeek(iso) {
+    function formatShortDate(iso) {
       const [y, m, d] = iso.split('-').map(Number);
-      return `${iso}（週${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`;
+      return `${m}/${d}（${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`;
     }
 
     let currentPage = 'map';
@@ -678,23 +703,23 @@
       document.getElementById('navPublic').classList.toggle('active', page === 'public');
       document.getElementById('navAdmin').classList.toggle('active', page === 'admin');
 
-      if (page === 'public') {
-        renderPublicLog();
-        fetchPublicBookings();
-      }
+      if (page === 'public') { renderPublicLog(); fetchPublicBookings(); }
       if (page === 'admin') syncAdminAuthView();
     }
 
     function renderPublicLog() {
       const df = document.getElementById('publicDateFilter').value;
-      const rows = bookings.filter(b => b.status !== 'cancelled' && (!df || b.date === df));
+      const showPast = document.getElementById('publicShowPast').checked;
+      const rows = bookings
+        .filter(b => b.status !== 'cancelled' && (!df || b.date === df) && (showPast || !isBookingPast(b)))
+        .sort(sortByUsageTime);
       const tbody = document.getElementById('publicLogBody');
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">目前沒有借用紀錄</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(b => `
-        <tr>
+        <tr style="${isBookingPast(b) ? 'opacity:0.55;' : ''}">
           <td style="white-space:nowrap;">${b.date}<br><span style="color:var(--muted);">${b.start}–${b.end}</span></td>
           <td>${formatZonesLabel(b.zones)}</td>
           <td style="white-space:nowrap;">${b.headcount ?? '-'} 人</td>
@@ -720,10 +745,7 @@
       sessionStorage.setItem('pointer_admin_ok', '1');
       syncAdminAuthView();
     }
-    function lockAdmin() {
-      sessionStorage.removeItem('pointer_admin_ok');
-      syncAdminAuthView();
-    }
+    function lockAdmin() { sessionStorage.removeItem('pointer_admin_ok'); syncAdminAuthView(); }
 
     function computeRecurringDates() {
       const startISO = document.getElementById('recStartDate').value;
@@ -749,10 +771,7 @@
       return list;
     }
 
-    function resetExcludedAndPreview() {
-      recExcludedDates.clear();
-      renderRecurringPreview();
-    }
+    function resetExcludedAndPreview() { recExcludedDates.clear(); renderRecurringPreview(); }
 
     function renderRecMiniMap() {
       const layer = document.getElementById('recZonesLayer');
@@ -762,25 +781,20 @@
         const shape = document.createElementNS('http://www.w3.org/2000/svg', z.path ? 'path' : 'rect');
         if (z.path) shape.setAttribute('d', z.path);
         else { shape.setAttribute('x', z.x); shape.setAttribute('y', z.y); shape.setAttribute('width', z.w); shape.setAttribute('height', z.h); shape.setAttribute('rx', 12); }
-        const active = recSelectedZones.has(z.id);
-        shape.setAttribute('class', active ? 'zone selected' : 'zone free');
+        shape.setAttribute('class', recSelectedZones.has(z.id) ? 'zone selected' : 'zone free');
         shape.onclick = () => {
-          if (recSelectedZones.has(z.id)) recSelectedZones.delete(z.id);
-          else recSelectedZones.add(z.id);
+          if (recSelectedZones.has(z.id)) recSelectedZones.delete(z.id); else recSelectedZones.add(z.id);
           renderRecMiniMap();
         };
         const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
         const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         t1.setAttribute('x', cx); t1.setAttribute('y', cy + 6); t1.setAttribute('text-anchor', 'middle');
         t1.setAttribute('class', 'zone-title'); t1.textContent = z.id + '區';
-        g.append(shape, t1);
-        layer.appendChild(g);
+        g.append(shape, t1); layer.appendChild(g);
       });
-
       const arr = Array.from(recSelectedZones);
       document.getElementById('recZonesSummary').textContent = arr.length === 6
-        ? '已選：B1 全館'
-        : arr.length ? `已選：${arr.map(x => 'B1 ' + x + '區').join('、')}` : '尚未選取區域';
+        ? '已選：B1 全館' : arr.length ? `已選：${arr.map(x => 'B1 ' + x + '區').join('、')}` : '尚未選取區域';
     }
 
     function setAllRecZones(selectAll) {
@@ -793,13 +807,8 @@
       const dates = computeRecurringDates();
       const box = document.getElementById('recDatesList');
       const activeCount = dates.filter(d => !recExcludedDates.has(d)).length;
-      document.getElementById('recDatesCount').textContent =
-        `即將產生 ${activeCount} 筆（共 ${dates.length} 場，點日期可排除特例）`;
-
-      if (!dates.length) {
-        box.innerHTML = '<span class="detail-note">請確認起訖日期範圍</span>';
-        return;
-      }
+      document.getElementById('recDatesCount').textContent = `即將產生 ${activeCount} 筆（共 ${dates.length} 場，點日期可排除特例）`;
+      if (!dates.length) { box.innerHTML = '<span class="detail-note">請確認起訖日期範圍</span>'; return; }
       box.innerHTML = dates.map(d => {
         const excluded = recExcludedDates.has(d);
         return `<button type="button" class="date-pill ${excluded ? 'excluded' : ''}" onclick="toggleExcludeRecDate('${d}')">${d.slice(5)}（${WEEKDAYS[new Date(d + 'T00:00:00Z').getUTCDay()]}）</button>`;
@@ -807,8 +816,7 @@
     }
 
     function toggleExcludeRecDate(iso) {
-      if (recExcludedDates.has(iso)) recExcludedDates.delete(iso);
-      else recExcludedDates.add(iso);
+      if (recExcludedDates.has(iso)) recExcludedDates.delete(iso); else recExcludedDates.add(iso);
       renderRecurringPreview();
     }
 
@@ -816,16 +824,14 @@
       const today = getTaipeiNow().date;
       if (!document.getElementById('recStartDate').value) document.getElementById('recStartDate').value = today;
       if (!document.getElementById('recEndDate').value) document.getElementById('recEndDate').value = addDaysISO(today, 56);
-      renderRecMiniMap();
-      renderRecurringPreview();
+      renderRecMiniMap(); renderRecurringPreview();
       document.getElementById('recurringModal').style.display = 'flex';
     }
     function closeRecurringModal() { document.getElementById('recurringModal').style.display = 'none'; }
 
     async function submitRecurring() {
       const dates = computeRecurringDates().filter(d => !recExcludedDates.has(d));
-      const start = recStartSel.value;
-      const end = recEndSel.value;
+      const start = recStartSel.value, end = recEndSel.value;
       const zones = Array.from(recSelectedZones);
       const unit = document.getElementById('recUnit').value.trim();
       const name = document.getElementById('recName').value.trim();
@@ -833,9 +839,7 @@
       const purpose = document.getElementById('recPurpose').value.trim();
       const notes = document.getElementById('recNotes').value.trim();
 
-      if (!dates.length || !zones.length || !unit || !name) {
-        return alert('請確認至少 1 個日期、區域、單位與名義');
-      }
+      if (!dates.length || !zones.length || !unit || !name) return alert('請確認至少 1 個日期、區域、單位與名義');
       if (toMin(end) <= toMin(start)) return alert('結束時間必須晚於開始時間');
       if (!isApiConfigured()) return alert('本機離線模式不支援批量寫入，請先確認 API_URL');
 
@@ -843,9 +847,7 @@
       btn.disabled = true;
       let added = 0;
       const skipped = [];
-
       setProgress(true, '正在批量建立排程', 0, dates.length, '準備寫入...');
-
       try {
         for (let i = 0; i < dates.length; i++) {
           const date = dates[i];
@@ -853,39 +855,37 @@
           const res = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              date, start, end, zones, headcount, purpose, unit, name, equipment: [], notes
-            })
+            body: JSON.stringify({ date, start, end, zones, headcount, purpose, unit, name, equipment: [], notes })
           });
           const data = await res.json();
           if (data.ok) added++;
           else skipped.push(`${date}（${data.error === 'CONFLICT' ? '撞期' : data.error}）`);
           setProgress(true, '正在批量建立排程', i + 1, dates.length, `已完成 ${date}`);
         }
-
         setProgress(true, '同步最新資料', dates.length, dates.length, '更新管理與公開清單...');
         closeRecurringModal();
         await fetchAdminBookings();
         await fetchPublicBookings();
         setProgress(false);
-
         const skipNote = skipped.length ? `\n略過：${skipped.join('、')}` : '';
         alert(`批量完成：新增 ${added} 筆，略過 ${skipped.length} 筆${skipNote}`);
       } catch (err) {
         setProgress(false);
         alert('連線失敗，請稍後再試');
-      } finally {
-        btn.disabled = false;
-      }
+      } finally { btn.disabled = false; }
     }
 
     function renderAdminLog() {
       const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
-      const rows = adminBookings.filter(b => {
-        if (!q) return true;
-        const hay = `${b.date} ${b.zones.join(',')} ${b.unit} ${b.name} ${b.purpose || ''} ${(b.equipment || []).join(',')} ${b.notes || ''} ${b.status || ''}`.toLowerCase();
-        return hay.includes(q);
-      });
+      const showPast = document.getElementById('adminShowPast').checked;
+      const rows = adminBookings
+        .filter(b => {
+          if (!showPast && isBookingPast(b)) return false;
+          if (!q) return true;
+          const hay = `${b.date} ${b.zones.join(',')} ${b.unit} ${b.name} ${b.purpose || ''} ${(b.equipment || []).join(',')} ${b.notes || ''} ${b.status || ''}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort(sortByUsageTime);
       const tbody = document.getElementById('adminLogBody');
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">查無符合資料</td></tr>';
@@ -893,11 +893,12 @@
       }
       tbody.innerHTML = rows.map(b => {
         const isCancelled = b.status === 'cancelled';
+        const isPast = isBookingPast(b);
         const equipText = (b.equipment && b.equipment.length) ? escapeHtml(b.equipment.join('、')) : '—';
         const notesText = escapeHtml(b.notes || '—');
         const createdText = escapeHtml(shortCreatedAt(b.createdAt));
         return `
-          <tr style="${isCancelled ? 'opacity:0.55;' : ''}">
+          <tr style="${isCancelled || isPast ? 'opacity:0.55;' : ''}">
             <td style="white-space:nowrap;">${b.date}<br><span style="color:var(--muted);">${b.start}–${b.end}</span></td>
             <td>${formatZonesLabel(b.zones)}</td>
             <td>
@@ -939,10 +940,8 @@
     async function cancelBooking(id) {
       if (!confirm('確定要作廢這筆借用紀錄嗎？')) return;
       if (!isApiConfigured()) {
-        const target = bookings.find(x => x.id === id);
-        if (target) target.status = 'cancelled';
-        const adminTarget = adminBookings.find(x => x.id === id);
-        if (adminTarget) adminTarget.status = 'cancelled';
+        const target = bookings.find(x => x.id === id); if (target) target.status = 'cancelled';
+        const adminTarget = adminBookings.find(x => x.id === id); if (adminTarget) adminTarget.status = 'cancelled';
         renderAdminLog(); render(); return;
       }
       setProgress(true, '正在作廢紀錄', 0, 0, '更新試算表狀態...');
@@ -953,15 +952,10 @@
           body: JSON.stringify({ action: 'cancel', id, pin: ADMIN_PIN })
         });
         const data = await res.json();
-        if (!data.ok) {
-          setProgress(false);
-          return alert('作廢失敗：' + data.error);
-        }
+        if (!data.ok) { setProgress(false); return alert('作廢失敗：' + data.error); }
         await fetchAdminBookings();
         await fetchPublicBookings();
-      } finally {
-        setProgress(false);
-      }
+      } finally { setProgress(false); }
     }
 
     function escapeHtml(s) {
@@ -970,7 +964,7 @@
 
     function setDate(iso) {
       currentDateISO = iso;
-      document.getElementById('dateLabel').textContent = formatDateWithWeek(iso);
+      document.getElementById('dateLabel').textContent = formatShortDate(iso);
       selected.clear(); render();
     }
     function openDateModal() {
@@ -1038,14 +1032,27 @@
       const t = getTaipeiNow().date;
       document.getElementById('btnToday').classList.toggle('active', currentDateISO === t);
       document.getElementById('btnTomorrow').classList.toggle('active', currentDateISO === addDaysISO(t, 1));
+      document.getElementById('btnAllDay').classList.toggle('active', startSel.value === '07:00' && endSel.value === '22:00');
     }
     function goToday() { const now = getTaipeiNow(); startSel.value = now.start; endSel.value = now.end; setDate(now.date); }
     function goTomorrow() { setDate(addDaysISO(getTaipeiNow().date, 1)); }
+    function setAllDay() { startSel.value = '07:00'; endSel.value = '22:00'; selected.clear(); render(); }
+
+    function handleStartChange() {
+      const sMin = toMin(startSel.value);
+      const eMin = toMin(endSel.value);
+      if (eMin <= sMin) {
+        const nextMins = Math.min(22 * 60, sMin + 30);
+        endSel.value = `${String(Math.floor(nextMins / 60)).padStart(2, '0')}:${String(nextMins % 60).padStart(2, '0')}`;
+      }
+      render();
+    }
+
     function switchFloor(nextFloor) { floor = nextFloor; selected.clear(); document.getElementById('tabB1').classList.toggle('active', floor === 'B1'); document.getElementById('tab1F').classList.toggle('active', floor === '1F'); render(); }
     function renderLegend() {
       document.getElementById('legendBox').innerHTML = floor === 'B1'
-        ? `<span class="legend-item"><i class="dot" style="background:var(--free-fill);border:1.5px dashed var(--free-stroke)"></i>可借</span><span class="legend-item"><i class="dot" style="background:var(--accent-fill);border:1.5px solid var(--accent)"></i>已選</span><span class="legend-item"><i class="dot" style="background:var(--busy-fill);border:1.5px solid var(--busy-stroke)"></i>已借</span><span class="legend-item"><i class="dot" style="background:var(--pillar);border:1.5px solid var(--pillar)"></i>柱位</span>`
-        : `<span class="legend-item"><i class="dot" style="background:var(--special-fill);border:1.5px dashed var(--special-stroke)"></i>暫時保留 / 需協商</span><span class="legend-item"><i class="dot" style="background:var(--blocked-fill);border:1.5px dashed var(--blocked-stroke)"></i>暫時保留 / 不外借</span><span class="legend-item"><i class="dot" style="background:var(--pillar);border:1.5px solid var(--pillar)"></i>柱位</span>`;
+        ? `<span class="legend-item"><i class="dot" style="background:var(--free-fill);border:1.5px dashed var(--free-stroke)"></i>可借</span><span class="legend-item"><i class="dot" style="background:var(--accent-fill);border:1.5px solid var(--accent)"></i>已選</span><span class="legend-item"><i class="dot" style="background:var(--busy-fill);border:1.5px solid var(--busy-stroke)"></i>已借</span><span class="legend-item"><i class="dot" style="background:var(--pillar);border:1.5px solid var(--pillar)"></i></span>`
+        : `<span class="legend-item"><i class="dot" style="background:var(--special-fill);border:1.5px dashed var(--special-stroke)"></i>暫時保留 / 需協商</span><span class="legend-item"><i class="dot" style="background:var(--blocked-fill);border:1.5px dashed var(--blocked-stroke)"></i>暫時保留 / 不外借</span><span class="legend-item"><i class="dot" style="background:var(--pillar);border:1.5px solid var(--pillar)"></i></span>`;
     }
     function render() {
       updateLiveBanner(); updateQuickButtons(); renderLegend();
@@ -1108,22 +1115,14 @@
             body: JSON.stringify(payload)
           });
           const data = await res.json();
-          if (!data.ok) {
-            setProgress(false);
-            return alert(data.error === 'CONFLICT' ? `時段撞期：${data.message}` : `送出失敗：${data.error}`);
-          }
+          if (!data.ok) { setProgress(false); return alert(data.error === 'CONFLICT' ? `時段撞期：${data.message}` : `送出失敗：${data.error}`); }
           await fetchPublicBookings();
-        } catch (err) {
-          setProgress(false);
-          return alert('連線失敗，請稍後再試或檢查 GAS 部署權限');
-        } finally {
-          setProgress(false);
-        }
+        } catch (err) { setProgress(false); return alert('連線失敗，請稍後再試或檢查 GAS 部署權限'); }
+        finally { setProgress(false); }
       } else {
         const now = getTaipeiNow();
         const item = { id: 'b-' + Date.now(), ...payload, status: 'active', createdAt: `${now.date} ${now.timeLabel}` };
-        bookings.unshift(item);
-        adminBookings.unshift(item);
+        bookings.unshift(item); adminBookings.unshift(item);
       }
 
       selected.clear();
@@ -1142,7 +1141,8 @@
     startSel.value = now.start; endSel.value = now.end;
     setDate(params.get('date') || now.date);
     fetchPublicBookings();
-    startSel.onchange = render; endSel.onchange = render;
+    startSel.onchange = handleStartChange;
+    endSel.onchange = render;
   </script>
 </body>
 </html>
