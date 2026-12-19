@@ -161,12 +161,29 @@
       .allday-btn { padding: 0 8px; font-size: 12px; }
     }
 
-    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tab {
-      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--panel); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13.5px;
+    .tabs {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
     }
-    .tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .tab {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
 
     .plan-card {
       background: var(--panel); border: 1px solid var(--line);
@@ -283,12 +300,13 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 6px; margin-bottom: 6px; font-size: 12px; color: var(--muted);
     }
-    .rec-mini-actions { display: flex; gap: 6px; }
+    .rec-mini-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .mini-btn {
       padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
       background: var(--panel); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
     .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mini-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
     .rec-svg { max-height: none; }
     .rec-svg .zone-title { font-size: 24px; }
     .rec-dates-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 116px; overflow-y: auto; }
@@ -352,7 +370,7 @@
 
       <div class="tabs">
         <button type="button" class="tab active" id="tabB1" onclick="switchFloor('B1')">B1 場地（可複選）</button>
-        <button type="button" class="tab" id="tab1F" onclick="switchFloor('1F')">1F 空間（暫時保留區）</button>
+        <button type="button" class="tab" id="tab1F" onclick="switchFloor('1F')">1F 空間</button>
       </div>
 
       <div class="plan-card">
@@ -499,7 +517,7 @@
 
   <div class="modal-backdrop" id="recurringModal" onclick="backdropClose(event, 'recurringModal')">
     <div class="modal">
-      <strong>批量建立週期排程</strong>
+      <strong>批量建立週期排程（含 1F 登記）</strong>
       <div class="modal-row2">
         <label>開始日期 <input type="date" id="recStartDate" onchange="resetExcludedAndPreview()" /></label>
         <label>結束日期 <input type="date" id="recEndDate" onchange="resetExcludedAndPreview()" /></label>
@@ -532,7 +550,9 @@
         <div class="rec-map-head">
           <span id="recZonesSummary">已選：B1 全館</span>
           <div class="rec-mini-actions">
-            <button type="button" class="mini-btn" onclick="setAllRecZones(true)">全館</button>
+            <button type="button" class="mini-btn active" id="recFloorB1" onclick="switchRecFloor('B1')">B1</button>
+            <button type="button" class="mini-btn" id="recFloor1F" onclick="switchRecFloor('1F')">1F</button>
+            <button type="button" class="mini-btn" onclick="setAllRecZones(true)">全選</button>
             <button type="button" class="mini-btn" onclick="setAllRecZones(false)">清空</button>
           </div>
         </div>
@@ -608,9 +628,20 @@
 
     function formatZonesLabel(zones) {
       const list = Array.isArray(zones) ? zones : [];
-      const allSix = ['A', 'B', 'C', 'D', 'E', 'F'].every(z => list.includes(z));
-      if (allSix && list.length >= 6) return '<span class="badge-zone">B1 全館</span>';
-      return list.map(z => `<span class="badge-zone">B1 ${z}區</span>`).join(' ');
+      const b1 = list.filter(z => !String(z).startsWith('1F-'));
+      const f1 = list.filter(z => String(z).startsWith('1F-'));
+      const out = [];
+      if (b1.length) {
+        const allB1 = ['A', 'B', 'C', 'D', 'E', 'F'].every(z => b1.includes(z));
+        if (allB1 && b1.length >= 6) out.push('<span class="badge-zone">B1 全館</span>');
+        else b1.forEach(z => out.push(`<span class="badge-zone">B1 ${z}區</span>`));
+      }
+      if (f1.length) {
+        const allF1 = ['1F-A', '1F-B', '1F-C'].every(z => f1.includes(z));
+        if (allF1 && f1.length >= 3) out.push('<span class="badge-zone" style="background:#fef3c7;color:#b45309;">1F 全館</span>');
+        else f1.forEach(z => out.push(`<span class="badge-zone" style="background:#fef3c7;color:#b45309;">1F ${String(z).replace('1F-', '')}區</span>`));
+      }
+      return out.join(' ');
     }
 
     function shortCreatedAt(val) {
@@ -724,6 +755,7 @@
     let floor = 'B1';
     const selected = new Set();
 
+    let recFloor = 'B1';
     const recSelectedZones = new Set(['A', 'B', 'C', 'D', 'E', 'F']);
     const recExcludedDates = new Set();
 
@@ -809,33 +841,55 @@
 
     function resetExcludedAndPreview() { recExcludedDates.clear(); renderRecurringPreview(); }
 
+    function switchRecFloor(f) {
+      recFloor = f;
+      recSelectedZones.clear();
+      if (f === 'B1') ['A', 'B', 'C', 'D', 'E', 'F'].forEach(z => recSelectedZones.add(z));
+      else ['1F-A', '1F-B', '1F-C'].forEach(z => recSelectedZones.add(z));
+      renderRecMiniMap();
+    }
+
     function renderRecMiniMap() {
       const layer = document.getElementById('recZonesLayer');
       layer.innerHTML = '';
-      B1_ZONES.forEach(z => {
+      document.getElementById('recFloorB1').classList.toggle('active', recFloor === 'B1');
+      document.getElementById('recFloor1F').classList.toggle('active', recFloor === '1F');
+
+      const list = recFloor === 'B1' ? B1_ZONES : F1_ZONES;
+      list.forEach(z => {
+        const key = recFloor === 'B1' ? z.id : `1F-${z.id}`;
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         const shape = document.createElementNS('http://www.w3.org/2000/svg', z.path ? 'path' : 'rect');
         if (z.path) shape.setAttribute('d', z.path);
         else { shape.setAttribute('x', z.x); shape.setAttribute('y', z.y); shape.setAttribute('width', z.w); shape.setAttribute('height', z.h); shape.setAttribute('rx', 12); }
-        shape.setAttribute('class', recSelectedZones.has(z.id) ? 'zone selected' : 'zone free');
+        shape.setAttribute('class', recSelectedZones.has(key) ? 'zone selected' : 'zone free');
         shape.onclick = () => {
-          if (recSelectedZones.has(z.id)) recSelectedZones.delete(z.id); else recSelectedZones.add(z.id);
+          if (recSelectedZones.has(key)) recSelectedZones.delete(key); else recSelectedZones.add(key);
           renderRecMiniMap();
         };
         const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
         const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         t1.setAttribute('x', cx); t1.setAttribute('y', cy + 6); t1.setAttribute('text-anchor', 'middle');
-        t1.setAttribute('class', 'zone-title'); t1.textContent = z.id + '區';
+        t1.setAttribute('class', 'zone-title'); t1.textContent = recFloor === 'B1' ? `${z.id}區` : z.label;
         g.append(shape, t1); layer.appendChild(g);
       });
+
       const arr = Array.from(recSelectedZones);
-      document.getElementById('recZonesSummary').textContent = arr.length === 6
-        ? '已選：B1 全館' : arr.length ? `已選：${arr.map(x => 'B1 ' + x + '區').join('、')}` : '尚未選取區域';
+      if (recFloor === 'B1') {
+        document.getElementById('recZonesSummary').textContent = arr.length === 6
+          ? '已選：B1 全館' : arr.length ? `已選：${arr.map(x => 'B1 ' + x + '區').join('、')}` : '尚未選取區域';
+      } else {
+        document.getElementById('recZonesSummary').textContent = arr.length === 3
+          ? '已選：1F 全館' : arr.length ? `已選：${arr.map(x => '1F ' + x.replace('1F-', '') + '區').join('、')}` : '尚未選取區域';
+      }
     }
 
     function setAllRecZones(selectAll) {
       recSelectedZones.clear();
-      if (selectAll) ['A', 'B', 'C', 'D', 'E', 'F'].forEach(z => recSelectedZones.add(z));
+      if (selectAll) {
+        if (recFloor === 'B1') ['A', 'B', 'C', 'D', 'E', 'F'].forEach(z => recSelectedZones.add(z));
+        else ['1F-A', '1F-B', '1F-C'].forEach(z => recSelectedZones.add(z));
+      }
       renderRecMiniMap();
     }
 
@@ -963,8 +1017,10 @@
     function exportAdminCsv() {
       const header = ['日期', '開始', '結束', '區域', '人數', '單位', '借用人', '器材', '用途', '備註', '狀態', '登記時間'];
       const lines = [header.join(',')].concat(adminBookings.map(b => [
-        b.date, b.start, b.end, b.zones.map(z => 'B1-' + z).join(';'), b.headcount ?? '',
-        b.unit, b.name ?? '', (b.equipment || []).join(';'), b.purpose ?? '', b.notes ?? '', b.status ?? 'active', shortCreatedAt(b.createdAt)
+        b.date, b.start, b.end,
+        b.zones.map(z => String(z).startsWith('1F-') ? z : 'B1-' + z).join(';'),
+        b.headcount ?? '', b.unit, b.name ?? '', (b.equipment || []).join(';'),
+        b.purpose ?? '', b.notes ?? '', b.status ?? 'active', shortCreatedAt(b.createdAt)
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1015,7 +1071,9 @@
       const t = getTaipeiNow().date, [y, m, d] = t.split('-').map(Number);
       setDate(addDaysISO(t, (target - new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 7) % 7)); closeDateModal();
     }
-    function isB1DayCompletelyFree(iso) { return !bookings.some(b => b.status !== 'cancelled' && b.date === iso && b.zones.length > 0); }
+    function isB1DayCompletelyFree(iso) {
+      return !bookings.some(b => b.status !== 'cancelled' && b.date === iso && b.zones.some(z => !String(z).startsWith('1F-')));
+    }
     function renderCalendar() {
       const todayISO = getTaipeiNow().date;
       document.getElementById('calTitle').textContent = `${calYear} 年 ${calMonth + 1} 月`;
@@ -1049,9 +1107,10 @@
     ];
 
     function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
-    function getBusyInfo(zoneId) {
+    function getBusyInfo(zoneId, targetFloor = floor) {
       const s = toMin(startSel.value), e = toMin(endSel.value);
-      return bookings.find(b => b.status !== 'cancelled' && b.date === currentDateISO && b.zones.includes(zoneId) && s < toMin(b.end) && e > toMin(b.start));
+      const key = targetFloor === '1F' ? `1F-${zoneId}` : zoneId;
+      return bookings.find(b => b.status !== 'cancelled' && b.date === currentDateISO && b.zones.includes(key) && s < toMin(b.end) && e > toMin(b.start));
     }
     function updateLiveBanner() {
       const now = getTaipeiNow();
@@ -1060,7 +1119,7 @@
       if (!active.length) { banner.classList.remove('has-busy'); text.innerHTML = `<strong>現在 ${now.timeLabel}</strong>｜B1 目前全部空閒`; }
       else {
         banner.classList.add('has-busy');
-        const list = active.map(b => `${b.zones.map(z => z + '區').join('/')}（${b.unit}，至 ${b.end}）`).join('、');
+        const list = active.map(b => `${b.zones.map(z => String(z).startsWith('1F-') ? '1F ' + z.replace('1F-', '') + '區' : z + '區').join('/')}（${b.unit}，至 ${b.end}）`).join('、');
         text.innerHTML = `<strong>現在 ${now.timeLabel}</strong>｜使用中：${list}`;
       }
     }
@@ -1088,7 +1147,7 @@
     function renderLegend() {
       document.getElementById('legendBox').innerHTML = floor === 'B1'
         ? `<span class="legend-item"><i class="dot" style="background:var(--free-fill);border:1.5px dashed var(--free-stroke)"></i>可借</span><span class="legend-item"><i class="dot" style="background:var(--accent-fill);border:1.5px solid var(--accent)"></i>已選</span><span class="legend-item"><i class="dot" style="background:var(--busy-fill);border:1.5px solid var(--busy-stroke)"></i>已借</span>`
-        : `<span class="legend-item"><i class="dot" style="background:var(--special-fill);border:1.5px dashed var(--special-stroke)"></i>暫時保留 / 需協商</span><span class="legend-item"><i class="dot" style="background:var(--blocked-fill);border:1.5px dashed var(--blocked-stroke)"></i>暫時保留 / 不外借</span>`;
+        : `<span class="legend-item"><i class="dot" style="background:var(--special-fill);border:1.5px dashed var(--special-stroke)"></i>暫時保留 / 需協商</span><span class="legend-item"><i class="dot" style="background:var(--blocked-fill);border:1.5px dashed var(--blocked-stroke)"></i>暫時保留 / 不外借</span><span class="legend-item"><i class="dot" style="background:var(--busy-fill);border:1.5px solid var(--busy-stroke)"></i>已借</span>`;
     }
     function render() {
       updateLiveBanner(); updateQuickButtons(); renderLegend();
@@ -1099,9 +1158,9 @@
         if (z.path) shape.setAttribute('d', z.path);
         else { shape.setAttribute('x', z.x); shape.setAttribute('y', z.y); shape.setAttribute('width', z.w); shape.setAttribute('height', z.h); shape.setAttribute('rx', 12); }
         let cls = 'zone free', subText = z.sub;
-        const busy = floor === 'B1' ? getBusyInfo(z.id) : null;
-        if (floor === '1F') cls = z.mode === 'blocked' ? 'zone blocked' : 'zone special';
-        else if (busy) { cls = 'zone busy'; subText = `${busy.start}-${busy.end} ${busy.unit}`; }
+        const busy = getBusyInfo(z.id, floor);
+        if (busy) { cls = 'zone busy'; subText = `${busy.start}-${busy.end} ${busy.unit}`; }
+        else if (floor === '1F') cls = z.mode === 'blocked' ? 'zone blocked' : 'zone special';
         else if (selected.has(z.id)) cls = 'zone selected';
         shape.setAttribute('class', cls); shape.onclick = () => handleZoneClick(z, busy);
         const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
@@ -1112,8 +1171,8 @@
       updateDrawer();
     }
     function handleZoneClick(z, busy) {
-      if (floor === '1F') { alert(`${z.label}為暫時保留區（${z.sub}），目前不開放直接借用；如需協調請聯繫管理同工。`); return; }
       if (busy) { alert(`${z.label} 在此日期/時段已被「${busy.unit}」借用（${busy.start}–${busy.end}）。`); return; }
+      if (floor === '1F') { alert(`${z.label}為暫時保留區（${z.sub}），目前不開放直接借用；如需協調請聯繫管理同工。`); return; }
       if (selected.has(z.id)) selected.delete(z.id); else selected.add(z.id);
       render();
     }
