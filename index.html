@@ -278,18 +278,18 @@
 
     .modal {
       width: 100%; max-width: 500px; max-height: 92dvh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
-      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 15px;
+      display: flex; flex-direction: column; gap: 7px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
     }
-    .modal input, .modal select { padding: 5px 8px; height: 32px; font-size: 13px; }
+    .modal input, .modal select { padding: 4px 8px; height: 30px; font-size: 13px; }
     .modal-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .modal textarea { resize: vertical; min-height: 44px; padding: 6px 8px; font-size: 12.5px; }
-    .unit-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .modal textarea { resize: vertical; min-height: 38px; padding: 5px 8px; font-size: 12.5px; }
+    .unit-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
     .unit-presets .mini-btn { padding: 2px 7px; font-size: 11px; }
     .equip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 2px; }
     .equip-item {
       display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
-      padding: 6px 4px; min-height: 36px; text-align: center;
+      padding: 5px 4px; min-height: 34px; text-align: center;
       border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
       font-size: 11.5px; line-height: 1.2; color: var(--text); cursor: pointer;
     }
@@ -518,10 +518,8 @@
         <input id="unitInput" placeholder="自行輸入或點選下方預設（例如：個人內借）" oninput="syncUnitPresetActive()" />
         <div class="unit-presets" id="unitPresets"></div>
       </label>
-      <div class="modal-row2">
-        <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
-        <label>預估人數 <input id="headcountInput" type="number" min="1" placeholder="請輸入人數" /></label>
-      </div>
+      <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
+      <label>預估人數 <input id="headcountInput" type="number" min="1" placeholder="請輸入人數" /></label>
       <label>用途 <input id="purposeInput" placeholder="例如：小組聚會、練團、講座、拍攝" /></label>
       <div>
         <div class="quick-label" style="margin-bottom:3px;">器材需求</div>
