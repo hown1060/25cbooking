@@ -43,7 +43,7 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 78px;
+      padding-bottom: 66px;
     }
     body.lock-viewport #pageMap {
       flex: 1;
@@ -108,10 +108,30 @@
     }
     .controls {
       display: grid;
-      grid-template-columns: 1.35fr 0.9fr 0.9fr auto;
+      grid-template-columns: 1.45fr 0.88fr 0.88fr auto;
       gap: 6px;
       align-items: end;
     }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .mini-today-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .mini-today-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mini-today-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
     .allday-btn {
       height: 32px;
       padding: 0 10px;
@@ -127,14 +147,10 @@
     .allday-btn:hover { border-color: var(--accent); color: var(--accent); }
     .allday-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    .quick-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line);
-    }
     .quick-label { font-size: 11.5px; color: var(--muted); }
     .chip-btn {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
       white-space: nowrap;
     }
     .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -147,17 +163,17 @@
     }
     select, .date-trigger { height: 32px; font-weight: 600; }
     .date-trigger {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
       width: 100%; font-weight: 600; cursor: pointer; text-align: left; white-space: nowrap;
     }
     .date-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; }
 
     @media (max-width: 520px) {
       .controls {
-        grid-template-columns: 1.25fr 0.85fr 0.85fr auto;
+        grid-template-columns: 1.35fr 0.84fr 0.84fr auto;
         gap: 5px;
       }
-      select, .date-trigger { padding: 5px 5px; font-size: 12.5px; }
+      select, .date-trigger { padding: 5px 5px; font-size: 12px; }
       .allday-btn { padding: 0 8px; font-size: 12px; }
     }
 
@@ -187,7 +203,7 @@
 
     .plan-card {
       background: var(--panel); border: 1px solid var(--line);
-      border-radius: 12px; padding: 6px 8px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+      border-radius: 12px; padding: 4px 6px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
     .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 2px; justify-content: center; flex-shrink: 0; }
     .legend-item { display: inline-flex; align-items: center; gap: 4px; }
@@ -230,11 +246,11 @@
     .drawer {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(8px);
-      border-top: 1px solid var(--line); padding: 7px 14px 9px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      border-top: 1px solid var(--line); padding: 6px 12px 8px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
-    .drawer-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
+    .drawer-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 3px; }
     .live-strip {
-      display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--free-stroke); flex-shrink: 0; }
@@ -358,21 +374,19 @@
     <section id="pageMap">
       <div class="controls-card">
         <div class="controls">
-          <label>
-            日期
-            <button type="button" class="date-trigger" id="dateTrigger" onclick="openDateModal()">
+          <div>
+            <div class="label-row">
+              <span class="quick-label">日期</span>
+              <button type="button" class="mini-today-btn" id="btnToday" onclick="goToday()">今天</button>
+            </div>
+            <button type="button" class="date-trigger" id="dateTrigger" onclick="openDateModal()" style="margin-top:2px;">
               <span id="dateLabel">載入中...</span>
               <span>📅</span>
             </button>
-          </label>
+          </div>
           <label>開始 <select id="startInput"></select></label>
           <label>結束 <select id="endInput"></select></label>
           <button type="button" class="allday-btn" id="btnAllDay" onclick="setAllDay()">全天</button>
-        </div>
-        <div class="quick-bar">
-          <span class="quick-label">快速：</span>
-          <button type="button" class="chip-btn" id="btnToday" onclick="goToday()">今天</button>
-          <button type="button" class="chip-btn" id="btnTomorrow" onclick="goTomorrow()">明天</button>
         </div>
       </div>
 
@@ -383,7 +397,7 @@
 
       <div class="plan-card">
         <div class="legend" id="legendBox"></div>
-        <svg id="floorSvg" viewBox="0 0 600 660">
+        <svg id="floorSvg" viewBox="82 32 456 586">
           <path d="M 90 40 L 530 40 L 530 430 Q 530 610 350 610 L 90 610 Z"
                 fill="#fcfcfd" stroke="#94a3b8" stroke-width="2.5" />
           <rect x="90" y="40" width="62" height="62" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
@@ -488,8 +502,10 @@
       <div class="cal-shortcuts">
         <button type="button" class="chip-btn" onclick="pickQuickDate(0)">今天</button>
         <button type="button" class="chip-btn" onclick="pickQuickDate(1)">明天</button>
-        <button type="button" class="chip-btn" onclick="pickWeekday(6)">本週六</button>
-        <button type="button" class="chip-btn" onclick="pickWeekday(0)">本週日</button>
+        <button type="button" class="chip-btn" onclick="pickWeekday(6, false)">本週六</button>
+        <button type="button" class="chip-btn" onclick="pickWeekday(0, false)">本週日</button>
+        <button type="button" class="chip-btn" onclick="pickWeekday(6, true)">下週六</button>
+        <button type="button" class="chip-btn" onclick="pickWeekday(0, true)">下週日</button>
       </div>
       <div class="cal-weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
       <div class="cal-grid" id="calGrid"></div>
@@ -1156,9 +1172,11 @@
     function backdropClose(e, id) { if (e.target.id === id) document.getElementById(id).style.display = 'none'; }
     function shiftMonth(d) { calMonth += d; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
     function pickQuickDate(off) { setDate(addDaysISO(getTaipeiNow().date, off)); closeDateModal(); }
-    function pickWeekday(target) {
+    function pickWeekday(target, nextWeek = false) {
       const t = getTaipeiNow().date, [y, m, d] = t.split('-').map(Number);
-      setDate(addDaysISO(t, (target - new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 7) % 7)); closeDateModal();
+      const offset = (target - new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 7) % 7 + (nextWeek ? 7 : 0);
+      setDate(addDaysISO(t, offset));
+      closeDateModal();
     }
     function isB1DayCompletelyFree(iso) {
       return !bookings.some(b => b.status !== 'cancelled' && b.date === iso && b.zones.some(z => !String(z).startsWith('1F-')));
@@ -1214,12 +1232,10 @@
     }
     function updateQuickButtons() {
       const t = getTaipeiNow().date;
-      document.getElementById('btnToday').classList.toggle('active', currentDateISO === t);
-      document.getElementById('btnTomorrow').classList.toggle('active', currentDateISO === addDaysISO(t, 1));
-      document.getElementById('btnAllDay').classList.toggle('active', startSel.value === '07:00' && endSel.value === '22:00');
+      document.getElementById('btnToday')?.classList.toggle('active', currentDateISO === t);
+      document.getElementById('btnAllDay')?.classList.toggle('active', startSel.value === '07:00' && endSel.value === '22:00');
     }
     function goToday() { const now = getTaipeiNow(); startSel.value = now.start; endSel.value = now.end; setDate(now.date); }
-    function goTomorrow() { setDate(addDaysISO(getTaipeiNow().date, 1)); }
     function setAllDay() { startSel.value = '07:00'; endSel.value = '22:00'; selected.clear(); render(); }
 
     function handleStartChange() {
