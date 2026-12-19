@@ -108,33 +108,13 @@
     }
     .controls {
       display: grid;
-      grid-template-columns: 1.45fr 0.88fr 0.88fr auto;
-      gap: 6px;
+      grid-template-columns: 1.45fr auto 0.86fr 0.86fr auto;
+      gap: 5px;
       align-items: end;
     }
-    .label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-    .mini-today-btn {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      line-height: 1.35;
-    }
-    .mini-today-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .mini-today-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-    .allday-btn {
+    .action-btn {
       height: 32px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--bg);
@@ -144,8 +124,8 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .allday-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .allday-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .action-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     .quick-label { font-size: 11.5px; color: var(--muted); }
     .chip-btn {
@@ -170,11 +150,11 @@
 
     @media (max-width: 520px) {
       .controls {
-        grid-template-columns: 1.35fr 0.84fr 0.84fr auto;
-        gap: 5px;
+        grid-template-columns: 1.38fr auto 0.82fr 0.82fr auto;
+        gap: 4px;
       }
       select, .date-trigger { padding: 5px 5px; font-size: 12px; }
-      .allday-btn { padding: 0 8px; font-size: 12px; }
+      .action-btn { padding: 0 7px; font-size: 11.5px; }
     }
 
     .tabs {
@@ -301,6 +281,7 @@
     }
     .modal-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal textarea { resize: vertical; min-height: 68px; }
+    .unit-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
     .equip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
     .equip-item {
       display: flex; align-items: center; gap: 6px; padding: 7px 9px;
@@ -345,18 +326,20 @@
     .cal-day.selected { background: var(--accent); color: #ffffff; border-color: var(--accent); box-shadow: none; }
     .cal-day.today.selected { background: var(--accent); color: #ffffff; border-color: #dc2626; box-shadow: inset 0 0 0 1.5px #ffffff; }
     .cal-day:disabled { color: #cbd5e1; cursor: default; }
-    .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); justify-content: center; padding-top: 4px; }
-    .cal-sample-free {
-      display: inline-block;
-      color: var(--free-text);
-      font-weight: 700;
-      border: 1.5px solid var(--free-stroke);
-      border-radius: 6px;
-      padding: 1px 6px;
-      line-height: 1.3;
+    .cal-legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 14px; font-size: 12px; color: var(--muted); padding-top: 4px; line-height: 1;
     }
-    .cal-sample-today { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #dc2626; vertical-align: -2px; margin-right: 4px; }
-    .cal-sample-sel { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--accent); vertical-align: -2px; margin-right: 4px; }
+    .cal-legend > span {
+      display: inline-flex; align-items: center; gap: 5px; height: 22px;
+    }
+    .cal-sample-free {
+      display: inline-flex; align-items: center; height: 22px;
+      color: var(--free-text); font-weight: 700;
+      border: 1.5px solid var(--free-stroke); border-radius: 6px; padding: 0 6px;
+    }
+    .cal-sample-today { display: inline-block; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid #dc2626; flex-shrink: 0; }
+    .cal-sample-sel { display: inline-block; width: 13px; height: 13px; border-radius: 4px; background: var(--accent); flex-shrink: 0; }
   </style>
 </head>
 <body class="lock-viewport">
@@ -374,19 +357,17 @@
     <section id="pageMap">
       <div class="controls-card">
         <div class="controls">
-          <div>
-            <div class="label-row">
-              <span class="quick-label">日期</span>
-              <button type="button" class="mini-today-btn" id="btnToday" onclick="goToday()">今天</button>
-            </div>
-            <button type="button" class="date-trigger" id="dateTrigger" onclick="openDateModal()" style="margin-top:2px;">
+          <label>
+            日期
+            <button type="button" class="date-trigger" id="dateTrigger" onclick="openDateModal()">
               <span id="dateLabel">載入中...</span>
               <span>📅</span>
             </button>
-          </div>
+          </label>
+          <button type="button" class="action-btn" id="btnToday" onclick="goToday()">今天</button>
           <label>開始 <select id="startInput"></select></label>
           <label>結束 <select id="endInput"></select></label>
-          <button type="button" class="allday-btn" id="btnAllDay" onclick="setAllDay()">全天</button>
+          <button type="button" class="action-btn" id="btnAllDay" onclick="setAllDay()">全天</button>
         </div>
       </div>
 
@@ -523,7 +504,11 @@
   <div class="modal-backdrop" id="modal" onclick="backdropClose(event, 'modal')">
     <div class="modal">
       <strong id="modalTitle">快速登記</strong>
-      <label>小組 / 單位所屬 <input id="unitInput" placeholder="例如：光中耀組、格拉森、個人內借" /></label>
+      <label>
+        小組 / 單位所屬
+        <div class="unit-presets" id="unitPresets"></div>
+        <input id="unitInput" placeholder="點選上方預設或自行輸入（例如：個人內借）" oninput="syncUnitPresetActive()" />
+      </label>
       <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
       <label>預估人數 <input id="headcountInput" type="number" min="1" value="8" /></label>
       <label>用途 <input id="purposeInput" placeholder="例如：小組聚會、練團、講座、拍攝" /></label>
@@ -621,7 +606,7 @@
       </div>
 
       <div class="modal-row2">
-        <label>單位 / 小組 <input id="recUnit" placeholder="例如：貳伍禮拜堂" /></label>
+        <label>單位 / 小組 <input id="recUnit" placeholder="例如：貳伍堂" /></label>
         <label>名義 / 借用人 <input id="recName" placeholder="例如：主日崇拜" /></label>
       </div>
       <div class="modal-row2">
@@ -653,6 +638,27 @@
 
     let bookings = [];
     let adminBookings = [];
+
+    const UNIT_PRESETS = ['貳伍堂', 'OHANA', '光中耀組', '花園小組', '格拉森小組', '喜樂多小組'];
+    const unitPresetsBox = document.getElementById('unitPresets');
+    const unitInput = document.getElementById('unitInput');
+    UNIT_PRESETS.forEach(u => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-btn';
+      btn.textContent = u;
+      btn.onclick = () => {
+        unitInput.value = unitInput.value.trim() === u ? '' : u;
+        syncUnitPresetActive();
+      };
+      unitPresetsBox.appendChild(btn);
+    });
+    function syncUnitPresetActive() {
+      const cur = unitInput.value.trim();
+      unitPresetsBox.querySelectorAll('button').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === cur);
+      });
+    }
 
     function setProgress(show, title = '處理中...', current = 0, total = 0, sub = '') {
       const modal = document.getElementById('progressModal');
@@ -1288,11 +1294,15 @@
       text.textContent = arr.length ? `已選 B1：${arr.map(x => x + '區').join('、')}（${startSel.value}–${endSel.value}）` : '尚未選取 B1 區域（可直接點選多區）';
       btn.disabled = arr.length === 0;
     }
-    function openModal() { document.getElementById('modalTitle').textContent = `登記 ${currentDateISO}｜${Array.from(selected).map(x => x + '區').join('、')}`; document.getElementById('modal').style.display = 'flex'; }
+    function openModal() {
+      document.getElementById('modalTitle').textContent = `登記 ${currentDateISO}｜${Array.from(selected).map(x => x + '區').join('、')}`;
+      syncUnitPresetActive();
+      document.getElementById('modal').style.display = 'flex';
+    }
     function closeModal() { document.getElementById('modal').style.display = 'none'; }
 
     async function submitBooking() {
-      const unit = document.getElementById('unitInput').value.trim();
+      const unit = unitInput.value.trim();
       const name = document.getElementById('nameInput').value.trim();
       const headcount = Number(document.getElementById('headcountInput').value) || 1;
       const purpose = document.getElementById('purposeInput').value.trim();
@@ -1326,7 +1336,8 @@
       }
 
       selected.clear();
-      document.getElementById('unitInput').value = '';
+      unitInput.value = '';
+      syncUnitPresetActive();
       document.getElementById('nameInput').value = '';
       document.getElementById('purposeInput').value = '';
       document.getElementById('notesInput').value = '';
