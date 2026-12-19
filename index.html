@@ -330,7 +330,15 @@
     .cal-day.today.selected { background: var(--accent); color: #ffffff; border-color: #dc2626; box-shadow: inset 0 0 0 1.5px #ffffff; }
     .cal-day:disabled { color: #cbd5e1; cursor: default; }
     .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); justify-content: center; padding-top: 4px; }
-    .cal-sample-free { color: var(--free-text); font-weight: 700; }
+    .cal-sample-free {
+      display: inline-block;
+      color: var(--free-text);
+      font-weight: 700;
+      border: 1.5px solid var(--free-stroke);
+      border-radius: 6px;
+      padding: 1px 6px;
+      line-height: 1.3;
+    }
     .cal-sample-today { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #dc2626; vertical-align: -2px; margin-right: 4px; }
     .cal-sample-sel { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--accent); vertical-align: -2px; margin-right: 4px; }
   </style>
@@ -486,7 +494,7 @@
       <div class="cal-weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend">
-        <span><span class="cal-sample-free">18</span>B1 全日無人借用</span>
+        <span class="cal-sample-free">B1 全日無人借用</span>
         <span><i class="cal-sample-today"></i>今天</span>
         <span><i class="cal-sample-sel"></i>已選取</span>
       </div>
@@ -511,6 +519,23 @@
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeModal()">取消</button>
         <button type="button" class="btn" onclick="submitBooking()">確認送出</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal" onclick="backdropClose(event, 'editModal')">
+    <div class="modal">
+      <strong id="editModalTitle">編輯借用時間</strong>
+      <input type="hidden" id="editBookingId" />
+      <label>日期 <input type="date" id="editDate" /></label>
+      <div class="modal-row2">
+        <label>開始時間 <select id="editStartTime"></select></label>
+        <label>結束時間 <select id="editEndTime"></select></label>
+      </div>
+      <div class="detail-note">儲存時會排除此筆紀錄並重新檢查撞期。</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeEditModal()">取消</button>
+        <button type="button" class="btn" id="editSaveBtn" onclick="submitEditBooking()">儲存修改</button>
       </div>
     </div>
   </div>
@@ -711,11 +736,14 @@
     }
     const startSel = document.getElementById('startInput'), endSel = document.getElementById('endInput');
     const recStartSel = document.getElementById('recStartTime'), recEndSel = document.getElementById('recEndTime');
+    const editStartSel = document.getElementById('editStartTime'), editEndSel = document.getElementById('editEndTime');
     TIMES.forEach(t => {
       startSel.add(new Option(t, t));
       endSel.add(new Option(t, t));
       recStartSel.add(new Option(t, t));
       recEndSel.add(new Option(t, t));
+      editStartSel.add(new Option(t, t));
+      editEndSel.add(new Option(t, t));
     });
     recStartSel.value = '09:30';
     recEndSel.value = '12:00';
@@ -1007,11 +1035,72 @@
             <td style="white-space:nowrap;">
               ${isCancelled
                 ? '<span class="badge-cancel">已作廢</span>'
-                : `<button type="button" class="btn-ghost" onclick="cancelBooking('${escapeHtml(b.id)}')">作廢</button>`}
+                : `<div style="display:flex;gap:4px;">
+                     <button type="button" class="btn-ghost" onclick="openEditModal('${escapeHtml(b.id)}')">編輯</button>
+                     <button type="button" class="btn-ghost" onclick="cancelBooking('${escapeHtml(b.id)}')">作廢</button>
+                   </div>`}
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    function openEditModal(id) {
+      const b = adminBookings.find(x => String(x.id) === String(id));
+      if (!b) return;
+      document.getElementById('editBookingId').value = b.id;
+      document.getElementById('editModalTitle').textContent = `編輯：${b.unit}（${b.name || ''}）`;
+      document.getElementById('editDate').value = b.date;
+      editStartSel.value = b.start;
+      editEndSel.value = b.end;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    async function submitEditBooking() {
+      const id = document.getElementById('editBookingId').value;
+      const date = document.getElementById('editDate').value;
+      const start = editStartSel.value;
+      const end = editEndSel.value;
+
+      if (!date) return alert('請選擇日期');
+      if (toMin(end) <= toMin(start)) return alert('結束時間必須晚於開始時間');
+
+      if (!isApiConfigured()) {
+        const t1 = bookings.find(x => String(x.id) === String(id));
+        if (t1) { t1.date = date; t1.start = start; t1.end = end; }
+        const t2 = adminBookings.find(x => String(x.id) === String(id));
+        if (t2) { t2.date = date; t2.start = start; t2.end = end; }
+        closeEditModal(); renderAdminLog(); render(); return;
+      }
+
+      const btn = document.getElementById('editSaveBtn');
+      btn.disabled = true;
+      setProgress(true, '正在更新借用時間', 0, 0, '檢查撞期與寫入試算表...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'update', id, pin: ADMIN_PIN, date, start, end })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setProgress(false);
+          return alert(data.error === 'CONFLICT' ? `時段撞期：${data.message}` : `更新失敗：${data.error}`);
+        }
+        closeEditModal();
+        await fetchAdminBookings();
+        await fetchPublicBookings();
+      } catch (err) {
+        setProgress(false);
+        alert('連線失敗，請稍後再試');
+      } finally {
+        btn.disabled = false;
+        setProgress(false);
+      }
     }
 
     function exportAdminCsv() {
