@@ -130,7 +130,7 @@
     .quick-label { font-size: 11.5px; color: var(--muted); }
     .chip-btn {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 4px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
       white-space: nowrap;
     }
     .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -281,7 +281,7 @@
     }
     .modal-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal textarea { resize: vertical; min-height: 68px; }
-    .unit-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
+    .unit-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .equip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
     .equip-item {
       display: flex; align-items: center; gap: 6px; padding: 7px 9px;
@@ -316,7 +316,11 @@
     .cal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cal-title { font-size: 16px; font-weight: 700; }
     .cal-nav { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; font-weight: 700; cursor: pointer; }
-    .cal-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cal-shortcuts {
+      display: flex; flex-wrap: nowrap; gap: 5px;
+      overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+    }
+    .cal-shortcuts::-webkit-scrollbar { display: none; }
     .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-weekdays div { font-size: 12px; color: var(--muted); padding: 4px 0; font-weight: 600; }
     .cal-day { height: 44px; border-radius: 11px; border: 1.5px solid transparent; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -481,7 +485,6 @@
         <button type="button" class="cal-nav" onclick="shiftMonth(1)">›</button>
       </div>
       <div class="cal-shortcuts">
-        <button type="button" class="chip-btn" onclick="pickQuickDate(0)">今天</button>
         <button type="button" class="chip-btn" onclick="pickQuickDate(1)">明天</button>
         <button type="button" class="chip-btn" onclick="pickWeekday(6, false)">本週六</button>
         <button type="button" class="chip-btn" onclick="pickWeekday(0, false)">本週日</button>
@@ -506,11 +509,11 @@
       <strong id="modalTitle">快速登記</strong>
       <label>
         小組 / 單位所屬
+        <input id="unitInput" placeholder="自行輸入或點選下方預設（例如：個人內借）" oninput="syncUnitPresetActive()" />
         <div class="unit-presets" id="unitPresets"></div>
-        <input id="unitInput" placeholder="點選上方預設或自行輸入（例如：個人內借）" oninput="syncUnitPresetActive()" />
       </label>
       <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
-      <label>預估人數 <input id="headcountInput" type="number" min="1" value="8" /></label>
+      <label>預估人數 <input id="headcountInput" type="number" min="1" placeholder="請輸入人數" /></label>
       <label>用途 <input id="purposeInput" placeholder="例如：小組聚會、練團、講座、拍攝" /></label>
       <div>
         <div class="quick-label" style="margin-bottom:4px;">器材需求（預留擴充）</div>
@@ -743,7 +746,7 @@
       }
     }
 
-    const EQUIPMENT_OPTIONS = ['投影機 / 布幕', '麥克風 / 音響', '延長線', '白板 / 筆材'];
+    const EQUIPMENT_OPTIONS = ['投影機 / 布幕', '麥克風 / 音響', '鋼琴', '電腦'];
     const equipBox = document.getElementById('equipBox');
     EQUIPMENT_OPTIONS.forEach(item => {
       const lbl = document.createElement('label'); lbl.className = 'equip-item';
@@ -1339,6 +1342,7 @@
       unitInput.value = '';
       syncUnitPresetActive();
       document.getElementById('nameInput').value = '';
+      document.getElementById('headcountInput').value = '';
       document.getElementById('purposeInput').value = '';
       document.getElementById('notesInput').value = '';
       equipBox.querySelectorAll('input:checked').forEach(el => { el.checked = false; });
