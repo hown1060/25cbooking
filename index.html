@@ -70,7 +70,7 @@
     }
 
     .page-header { text-align: center; margin: 0 0 8px; }
-    .page-header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+    .page-header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.03em; }
 
     .nav-bar {
       display: grid;
@@ -84,8 +84,8 @@
       border: 1px solid var(--line);
       background: var(--panel);
       color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
       transition: 0.15s;
       display: flex;
@@ -97,6 +97,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+      font-weight: 700;
     }
     .nav-btn-menu { font-size: 17px; line-height: 1; }
 
@@ -139,12 +140,12 @@
     .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
     .chip-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; }
     select, input, textarea, .date-trigger {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 6px 7px; font-size: 13px; font-family: inherit;
+      border-radius: 8px; padding: 6px 7px; font-size: 13.5px; font-family: inherit;
     }
-    select, .date-trigger { height: 34px; }
+    select, .date-trigger { height: 34px; font-weight: 600; }
     .date-trigger {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       width: 100%; font-weight: 600; cursor: pointer; text-align: left; white-space: nowrap;
@@ -163,15 +164,15 @@
     .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
     .tab {
       flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--panel); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13px;
+      background: var(--panel); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13.5px;
     }
-    .tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 
     .plan-card {
       background: var(--panel); border: 1px solid var(--line);
       border-radius: 14px; padding: 10px 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; justify-content: center; flex-shrink: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-bottom: 6px; justify-content: center; flex-shrink: 0; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .dot { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid transparent; }
     svg { width: 100%; max-height: calc(100dvh - 300px); height: auto; display: block; margin: 0 auto; }
@@ -182,8 +183,8 @@
     .zone.busy { fill: var(--busy-fill); stroke: var(--busy-stroke); stroke-width: 2; stroke-dasharray: none; cursor: not-allowed; }
     .zone.special { fill: var(--special-fill); stroke: var(--special-stroke); stroke-dasharray: 6 4; stroke-width: 2; }
     .zone.blocked { fill: var(--blocked-fill); stroke: var(--blocked-stroke); stroke-dasharray: 6 4; stroke-width: 2; }
-    .zone-title { fill: #1f2937; font-size: 20px; font-weight: 700; pointer-events: none; }
-    .zone-sub { fill: #4b5563; font-size: 12.5px; pointer-events: none; }
+    .zone-title { fill: #111827; font-size: 24px; font-weight: 800; pointer-events: none; }
+    .zone-sub { fill: #374151; font-size: 13.5px; font-weight: 600; pointer-events: none; }
     .pillar { fill: var(--pillar); stroke: #ffffff; stroke-width: 1.5; pointer-events: none; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -216,12 +217,12 @@
     }
     .drawer-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
     .live-strip {
-      display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--free-stroke); flex-shrink: 0; }
     .live-strip.has-busy .live-dot { background: var(--busy-stroke); }
-    .drawer-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+    .drawer-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; }
     .btn {
       background: var(--accent); color: #fff; border: none;
       border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
@@ -1086,8 +1087,8 @@
     function switchFloor(nextFloor) { floor = nextFloor; selected.clear(); document.getElementById('tabB1').classList.toggle('active', floor === 'B1'); document.getElementById('tab1F').classList.toggle('active', floor === '1F'); render(); }
     function renderLegend() {
       document.getElementById('legendBox').innerHTML = floor === 'B1'
-        ? `<span class="legend-item"><i class="dot" style="background:var(--free-fill);border:1.5px dashed var(--free-stroke)"></i>可借</span><span class="legend-item"><i class="dot" style="background:var(--accent-fill);border:1.5px solid var(--accent)"></i>已選</span><span class="legend-item"><i class="dot" style="background:var(--busy-fill);border:1.5px solid var(--busy-stroke)"></i>已借</span><span class="legend-item"><i class="dot" style="background:var(--pillar);border:1.5px solid var(--pillar)"></i></span>`
-        : `<span class="legend-item"><i class="dot" style="background:var(--special-fill);border:1.5px dashed var(--special-stroke)"></i>暫時保留 / 需協商</span><span class="legend-item"><i class="dot" style="background:var(--blocked-fill);border:1.5px dashed var(--blocked-stroke)"></i>暫時保留 / 不外借</span><span class="legend-item"><i class="dot" style="background:var(--pillar);border:1.5px solid var(--pillar)"></i></span>`;
+        ? `<span class="legend-item"><i class="dot" style="background:var(--free-fill);border:1.5px dashed var(--free-stroke)"></i>可借</span><span class="legend-item"><i class="dot" style="background:var(--accent-fill);border:1.5px solid var(--accent)"></i>已選</span><span class="legend-item"><i class="dot" style="background:var(--busy-fill);border:1.5px solid var(--busy-stroke)"></i>已借</span>`
+        : `<span class="legend-item"><i class="dot" style="background:var(--special-fill);border:1.5px dashed var(--special-stroke)"></i>暫時保留 / 需協商</span><span class="legend-item"><i class="dot" style="background:var(--blocked-fill);border:1.5px dashed var(--blocked-stroke)"></i>暫時保留 / 不外借</span>`;
     }
     function render() {
       updateLiveBanner(); updateQuickButtons(); renderLegend();
