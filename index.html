@@ -261,7 +261,41 @@
       white-space: nowrap;
     }
     .detail-note { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
-    details summary { cursor: pointer; color: var(--accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .detail-btn {
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .detail-btn:hover { background: #dbeafe; }
+    .detail-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--line);
+    }
+    .detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .detail-row span { color: var(--muted); flex-shrink: 0; font-size: 12.5px; }
+    .detail-row strong { color: var(--text); text-align: right; word-break: break-word; }
+
     .lock-box { max-width: 360px; margin: 20px auto; text-align: center; display: flex; flex-direction: column; gap: 10px; }
     .err-msg { color: #dc2626; font-size: 13px; min-height: 18px; }
 
@@ -297,6 +331,7 @@
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45);
       display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50;
     }
+    #detailModal { z-index: 62; }
     #confirmModal { z-index: 65; }
     #guideModal { z-index: 70; }
     .confirm-box {
@@ -570,6 +605,17 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="detailModal" onclick="backdropClose(event, 'detailModal')">
+    <div class="modal">
+      <strong id="detailModalTitle">借用完整明細</strong>
+      <div class="detail-box" id="detailModalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="detailEditBtn" onclick="editFromDetailModal()">編輯此筆</button>
+        <button type="button" class="btn cta" onclick="closeDetailModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="guideModal" onclick="backdropClose(event, 'guideModal')">
     <div class="modal">
       <strong id="guideTitle">使用引導</strong>
@@ -797,6 +843,7 @@
     let bookings = [];
     let adminBookings = [];
     let pendingBookingPayload = null;
+    let currentDetailBookingId = null;
 
     const GUIDE_CONTENT = {
       map: {
@@ -826,7 +873,7 @@
         html: `
           <ul class="guide-list">
             <li class="guide-item"><span class="guide-num">1</span><div><strong>密碼解鎖</strong><br>輸入管理者密碼後按「解鎖查詢」，可檢視完整借用單位、姓名、器材與備註。</div></li>
-            <li class="guide-item"><span class="guide-num">2</span><div><strong>編輯與作廢</strong><br>點「編輯」可調整日期、時間、區域、人數、用途、器材與備註（保留單位/姓名並檢查撞期）；點「作廢」可釋放場地。</div></li>
+            <li class="guide-item"><span class="guide-num">2</span><div><strong>跳窗看明細 / 編輯 / 作廢</strong><br>點「明細」可用跳窗看完整資訊；點「編輯」可調整時段與區域；點「作廢」可釋放場地。</div></li>
             <li class="guide-item"><span class="guide-num">3</span><div><strong>批量排程與匯出</strong><br>按「批量排程」可一次建立每週／隔週固定借用（含 1F 登記），也可匯出 CSV 備份。</div></li>
           </ul>
         `
@@ -841,6 +888,46 @@
     }
     function closeGuide() {
       document.getElementById('guideModal').style.display = 'none';
+    }
+
+    function openDetailModal(id) {
+      const b = adminBookings.find(x => String(x.id) === String(id));
+      if (!b) return;
+      currentDetailBookingId = b.id;
+      const isCancelled = b.status === 'cancelled';
+      const equipText = (b.equipment && b.equipment.length) ? escapeHtml(b.equipment.join('、')) : '—';
+      const notesText = escapeHtml(b.notes || '—');
+      const createdText = escapeHtml(shortCreatedAt(b.createdAt));
+
+      document.getElementById('detailModalTitle').textContent = `借用明細｜${b.date} ${b.start}–${b.end}`;
+      document.getElementById('detailModalBody').innerHTML = `
+        <div class="detail-row"><span>狀態</span><strong>${isCancelled ? '<span class="badge-cancel">已作廢</span>' : (isBookingPast(b) ? '已結束' : '有效')}</strong></div>
+        <div class="detail-row"><span>日期時間</span><strong>${escapeHtml(b.date)} ${escapeHtml(b.start)}–${escapeHtml(b.end)}</strong></div>
+        <div class="detail-row"><span>區域</span><strong>${formatZonesLabel(b.zones)}</strong></div>
+        <div class="detail-row"><span>借用單位</span><strong>${escapeHtml(b.unit || '—')}</strong></div>
+        <div class="detail-row"><span>借用人</span><strong>${escapeHtml(b.name || '—')}</strong></div>
+        <div class="detail-row"><span>借用人數</span><strong>${b.headcount == null ? '—' : escapeHtml(formatHeadcountLabel(b.headcount))}</strong></div>
+        <div class="detail-row"><span>用途</span><strong>${escapeHtml(b.purpose || '—')}</strong></div>
+        <div class="detail-row"><span>器材需求</span><strong>${equipText}</strong></div>
+        <div class="detail-row"><span>備註</span><strong>${notesText}</strong></div>
+        <div class="detail-row"><span>登記時間</span><strong>${createdText}</strong></div>
+        <div class="detail-row"><span>紀錄編號</span><strong>${escapeHtml(b.id || '—')}</strong></div>
+      `;
+
+      const editBtn = document.getElementById('detailEditBtn');
+      editBtn.style.display = isCancelled ? 'none' : 'inline-flex';
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeDetailModal() {
+      currentDetailBookingId = null;
+      document.getElementById('detailModal').style.display = 'none';
+    }
+
+    function editFromDetailModal() {
+      const id = currentDetailBookingId;
+      closeDetailModal();
+      if (id) openEditModal(id);
     }
 
     const UNIT_PRESETS = ['貳伍堂', 'OHANA', '光中耀組', '花園小組', '格拉森小組', '喜樂多小組'];
@@ -1267,9 +1354,6 @@
       tbody.innerHTML = rows.map(b => {
         const isCancelled = b.status === 'cancelled';
         const isPast = isBookingPast(b);
-        const equipText = (b.equipment && b.equipment.length) ? escapeHtml(b.equipment.join('、')) : '—';
-        const notesText = escapeHtml(b.notes || '—');
-        const createdText = escapeHtml(shortCreatedAt(b.createdAt));
         const cleanName = String(b.name || '').trim();
         const ownerNameText = cleanName ? `（${escapeHtml(cleanName)}）` : '';
         return `
@@ -1281,13 +1365,8 @@
               <span class="detail-note">${b.headcount == null ? '-' : escapeHtml(formatHeadcountLabel(b.headcount))}</span>
             </td>
             <td>
-              ${escapeHtml(b.purpose || '—')}
-              <details style="margin-top:4px;">
-                <summary>明細</summary>
-                <div class="detail-note">器材：${equipText}</div>
-                <div class="detail-note">備註：${notesText}</div>
-                <div class="detail-note">登記：${createdText}</div>
-              </details>
+              ${escapeHtml(b.purpose || '—')}<br>
+              <button type="button" class="detail-btn" onclick="openDetailModal('${escapeHtml(b.id)}')">明細</button>
             </td>
             <td style="white-space:nowrap;">
               ${isCancelled
