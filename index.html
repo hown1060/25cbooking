@@ -14,6 +14,9 @@
       --accent: #2563eb;
       --accent-fill: rgba(37, 99, 235, 0.20);
       --accent-soft: #eff6ff;
+      --cta: #ea580c;
+      --cta-hover: #c2410c;
+      --cta-soft: #fff7ed;
       --free-text: #15803d;
       --free-fill: #dcfce7;
       --free-stroke: #16a34a;
@@ -102,6 +105,7 @@
     .nav-btn-menu { font-size: 17px; line-height: 1; }
 
     .controls-card, .card {
+      position: relative;
       background: var(--panel); border: 1px solid var(--line);
       border-radius: 12px; padding: 8px 10px; margin-bottom: 6px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
@@ -126,6 +130,39 @@
     }
     .action-btn:hover { border-color: var(--accent); color: var(--accent); }
     .action-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .info-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      font-style: italic;
+      font-family: Georgia, serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: 0.15s;
+      padding: 0;
+      line-height: 1;
+    }
+    .info-btn:hover, .info-btn:active {
+      border-color: var(--cta);
+      background: var(--cta-soft);
+      color: var(--cta);
+    }
+    .info-btn-inline {
+      position: static;
+      flex-shrink: 0;
+    }
 
     .quick-label { font-size: 11.5px; color: var(--muted); }
     .chip-btn {
@@ -182,16 +219,17 @@
     }
 
     .plan-card {
+      position: relative;
       background: var(--panel); border: 1px solid var(--line);
       border-radius: 12px; padding: 4px 6px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 2px; justify-content: center; flex-shrink: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 2px; justify-content: center; flex-shrink: 0; padding-right: 26px; }
     .legend-item { display: inline-flex; align-items: center; gap: 4px; }
     .dot { width: 9px; height: 9px; border-radius: 2.5px; border: 1.5px solid transparent; }
     svg { width: 100%; height: auto; display: block; margin: 0 auto; }
     .zone { cursor: pointer; transition: 0.15s; }
     .zone.free { fill: var(--free-fill); stroke: var(--free-stroke); stroke-width: 2; stroke-dasharray: 6 4; }
-    .zone.free:hover { stroke: var(--accent); }
+    .zone.free:hover { stroke: var(--cta); }
     .zone.selected { fill: var(--accent-fill); stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
     .zone.busy { fill: var(--busy-fill); stroke: var(--busy-stroke); stroke-width: 2; stroke-dasharray: none; cursor: not-allowed; }
     .zone.special { fill: var(--special-fill); stroke: var(--special-stroke); stroke-dasharray: 6 4; stroke-width: 2; }
@@ -203,6 +241,7 @@
     .pillar { fill: var(--pillar); stroke: #ffffff; stroke-width: 1.5; pointer-events: none; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .toolbar-title { display: inline-flex; align-items: center; gap: 8px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .check-inline { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text); cursor: pointer; }
     .check-inline input { margin: 0; }
@@ -242,7 +281,12 @@
       background: var(--accent); color: #fff; border: none;
       border-radius: 10px; padding: 7px 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .btn.cta {
+      background: var(--cta); color: #fff;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+    }
+    .btn.cta:hover:not(:disabled) { background: var(--cta-hover); }
+    .btn:disabled { background: #cbd5e1; color: #fff; box-shadow: none; cursor: not-allowed; }
     .btn-ghost {
       background: transparent; color: var(--muted); border: 1px solid var(--line);
       border-radius: 10px; padding: 6px 11px; cursor: pointer; font-weight: 600; white-space: nowrap;
@@ -252,6 +296,40 @@
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45);
       display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50;
     }
+    #confirmModal { z-index: 65; }
+    #guideModal { z-index: 70; }
+    .confirm-box {
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      background: var(--bg); display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
+    }
+    .confirm-row { display: flex; justify-content: space-between; gap: 10px; }
+    .confirm-row span { color: var(--muted); flex-shrink: 0; }
+    .confirm-row strong { color: var(--text); text-align: right; }
+
+    .guide-list {
+      margin: 0; padding: 0; list-style: none;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .guide-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 8px 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--line);
+      font-size: 13px; line-height: 1.45;
+    }
+    .guide-num {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: var(--cta); color: #fff;
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .guide-item strong { color: var(--text); }
+    .guide-tip {
+      font-size: 12px; color: var(--muted); line-height: 1.45;
+      padding: 6px 10px; border-radius: 8px; background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+    }
+
     .progress-backdrop {
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.58);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80;
@@ -264,7 +342,7 @@
     }
     .spinner {
       width: 34px; height: 34px; margin: 0 auto;
-      border: 3.5px solid var(--accent-soft); border-top-color: var(--accent);
+      border: 3.5px solid var(--accent-soft); border-top-color: var(--cta);
       border-radius: 50%; animation: spin 0.85s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -272,7 +350,7 @@
       width: 100%; height: 10px; border-radius: 999px;
       background: var(--bg); overflow: hidden; border: 1px solid var(--line);
     }
-    .progress-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--cta); transition: width 0.25s ease; }
     .progress-title { font-size: 16px; font-weight: 700; }
     .progress-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
@@ -330,7 +408,7 @@
     .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .cal-weekdays div { font-size: 12px; color: var(--muted); padding: 4px 0; font-weight: 600; }
     .cal-day { height: 44px; border-radius: 11px; border: 1.5px solid transparent; background: transparent; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
-    .cal-day:hover:not(:disabled) { background: var(--accent-soft); border-color: #bfdbfe; }
+    .cal-day:hover:not(:disabled) { background: var(--cta-soft); border-color: #fdba74; }
     .cal-day.b1-free { color: var(--free-text); font-weight: 700; }
     .cal-day.today { border-color: #dc2626; box-shadow: inset 0 0 0 1px #dc2626; }
     .cal-day.selected { background: var(--accent); color: #ffffff; border-color: var(--accent); box-shadow: none; }
@@ -387,6 +465,7 @@
       </div>
 
       <div class="plan-card">
+        <button type="button" class="info-btn" onclick="openGuide('map')" aria-label="使用引導" title="使用引導">i</button>
         <div class="legend" id="legendBox"></div>
         <svg id="floorSvg" viewBox="82 32 456 586">
           <path d="M 90 40 L 530 40 L 530 430 Q 530 610 350 610 L 90 610 Z"
@@ -408,7 +487,10 @@
     <section id="pagePublic" style="display:none;">
       <div class="card">
         <div class="toolbar">
-          <strong>全部借用資訊</strong>
+          <div class="toolbar-title">
+            <strong>全部借用資訊</strong>
+            <button type="button" class="info-btn info-btn-inline" onclick="openGuide('public')" aria-label="使用引導" title="使用引導">i</button>
+          </div>
           <div class="filters">
             <input type="date" id="publicDateFilter" onchange="renderPublicLog()" />
             <label class="check-inline"><input type="checkbox" id="publicShowPast" onchange="renderPublicLog()" />顯示已結束</label>
@@ -432,22 +514,26 @@
 
     <section id="pageAdmin" style="display:none;">
       <div class="card" id="adminLockCard">
+        <button type="button" class="info-btn" onclick="openGuide('admin')" aria-label="管理說明" title="管理說明">i</button>
         <div class="lock-box">
           <strong>管理查詢驗證</strong>
           <span class="quick-label">請輸入「管理者密碼」檢視完整借用資訊</span>
           <input type="password" id="adminPinInput" placeholder="輸入密碼" onkeydown="if(event.key==='Enter') unlockAdmin()" />
           <div class="err-msg" id="adminErr"></div>
-          <button type="button" class="btn" onclick="unlockAdmin()">解鎖查詢</button>
+          <button type="button" class="btn cta" onclick="unlockAdmin()">解鎖查詢</button>
         </div>
       </div>
 
       <div class="card" id="adminPanelCard" style="display:none;">
         <div class="toolbar">
-          <strong>完整借用資料流水（管理視角）</strong>
+          <div class="toolbar-title">
+            <strong>完整借用資料流水（管理視角）</strong>
+            <button type="button" class="info-btn info-btn-inline" onclick="openGuide('admin')" aria-label="管理說明" title="管理說明">i</button>
+          </div>
           <div class="filters">
             <input type="text" id="adminSearchInput" placeholder="搜尋單位 / 姓名 / 用途 / 備註" oninput="renderAdminLog()" />
             <label class="check-inline"><input type="checkbox" id="adminShowPast" checked onchange="renderAdminLog()" />含已結束</label>
-            <button type="button" class="btn" onclick="openRecurringModal()">批量排程</button>
+            <button type="button" class="btn cta" onclick="openRecurringModal()">批量排程</button>
             <button type="button" class="btn-ghost" onclick="exportAdminCsv()">匯出 CSV</button>
             <button type="button" class="btn-ghost" onclick="lockAdmin()">鎖定</button>
           </div>
@@ -478,7 +564,17 @@
       </div>
       <div class="drawer-inner">
         <div id="summaryText">尚未選取 B1 區域</div>
-        <button type="button" class="btn" id="bookBtn" onclick="openModal()" disabled>填寫借用</button>
+        <button type="button" class="btn cta" id="bookBtn" onclick="openModal()" disabled>填寫借用</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" onclick="backdropClose(event, 'guideModal')">
+    <div class="modal">
+      <strong id="guideTitle">使用引導</strong>
+      <div id="guideBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn cta" onclick="closeGuide()">我知道了</button>
       </div>
     </div>
   </div>
@@ -519,7 +615,7 @@
         <div class="unit-presets" id="unitPresets"></div>
       </label>
       <label>借用人姓名 <input id="nameInput" placeholder="請輸入姓名" /></label>
-      <label>預估人數 <input id="headcountInput" type="number" min="1" placeholder="請輸入人數" /></label>
+      <label>借用人數 <select id="headcountInput"></select></label>
       <label>用途 <input id="purposeInput" placeholder="例如：小組聚會、練團、講座、拍攝" /></label>
       <div>
         <div class="quick-label" style="margin-bottom:3px;">器材需求</div>
@@ -528,7 +624,19 @@
       <label>備註 <textarea id="notesInput" placeholder="例如：需提早開冷氣、桌椅擺設、鑰匙領還"></textarea></label>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeModal()">取消</button>
-        <button type="button" class="btn" onclick="submitBooking()">確認送出</button>
+        <button type="button" class="btn cta" onclick="openConfirmModal()">下一步確認</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" onclick="backdropClose(event, 'confirmModal')">
+    <div class="modal">
+      <strong>請再次確認借用資訊</strong>
+      <div class="detail-note">送出後將寫入系統，請核對日期、時間與人數是否正確。</div>
+      <div class="confirm-box" id="confirmSummaryBox"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeConfirmModal()">返回修改</button>
+        <button type="button" class="btn cta" id="confirmSubmitBtn" onclick="submitBooking()">確認送出</button>
       </div>
     </div>
   </div>
@@ -545,7 +653,7 @@
       <div class="detail-note">儲存時會排除此筆紀錄並重新檢查撞期。</div>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeEditModal()">取消</button>
-        <button type="button" class="btn" id="editSaveBtn" onclick="submitEditBooking()">儲存修改</button>
+        <button type="button" class="btn cta" id="editSaveBtn" onclick="submitEditBooking()">儲存修改</button>
       </div>
     </div>
   </div>
@@ -625,7 +733,7 @@
       <label>備註 <input id="recNotes" placeholder="例如：固定週期產生" /></label>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeRecurringModal()">取消</button>
-        <button type="button" class="btn" id="recSubmitBtn" onclick="submitRecurring()">一鍵產生</button>
+        <button type="button" class="btn cta" id="recSubmitBtn" onclick="submitRecurring()">一鍵產生</button>
       </div>
     </div>
   </div>
@@ -647,6 +755,52 @@
 
     let bookings = [];
     let adminBookings = [];
+    let pendingBookingPayload = null;
+
+    const GUIDE_CONTENT = {
+      map: {
+        title: '場地借用登記｜使用引導',
+        html: `
+          <ul class="guide-list">
+            <li class="guide-item"><span class="guide-num">1</span><div><strong>挑日期與時段</strong><br>點「日期」開月曆（綠字代表 B1 全日空檔），或用「今天」「全天」快速切換。</div></li>
+            <li class="guide-item"><span class="guide-num">2</span><div><strong>選取 B1 區域</strong><br>綠底代表可借（可複選）；點選後會變為<strong>藍框</strong>（已選），紅底代表已被借出。</div></li>
+            <li class="guide-item"><span class="guide-num">3</span><div><strong>點右下角「填寫借用」</strong><br>橘紅色按鈕為下一步操作。填入單位、姓名、借用人數、用途與器材需求。</div></li>
+            <li class="guide-item"><span class="guide-num">4</span><div><strong>確認無誤後送出</strong><br>按下「下一步確認」會再跳出核對視窗，確認日期、時間、區域與人數正確後再送出。</div></li>
+          </ul>
+          <div class="guide-tip">提示：藍色代表「已選取 / 目前頁面」，橘紅色按鈕代表「點這裡往下一步」。</div>
+        `
+      },
+      public: {
+        title: '全部借用資訊｜使用引導',
+        html: `
+          <ul class="guide-list">
+            <li class="guide-item"><span class="guide-num">1</span><div><strong>依日期篩選</strong><br>選擇上方日期框可只看該日借用紀錄；按「全部日期」即可還原顯示全部。</div></li>
+            <li class="guide-item"><span class="guide-num">2</span><div><strong>顯示已結束</strong><br>預設隱藏過去的時段，勾選「顯示已結束」即可查看歷史借用紀錄。</div></li>
+          </ul>
+          <div class="guide-tip">本頁僅公開「日期時間、區域、人數」，保護借用單位與個人資訊。</div>
+        `
+      },
+      admin: {
+        title: '管理查詢｜使用引導',
+        html: `
+          <ul class="guide-list">
+            <li class="guide-item"><span class="guide-num">1</span><div><strong>密碼解鎖</strong><br>輸入管理者密碼後按「解鎖查詢」，可檢視完整借用單位、姓名、器材與備註。</div></li>
+            <li class="guide-item"><span class="guide-num">2</span><div><strong>編輯與作廢</strong><br>點「編輯」可調整日期與時間（自動排除自身並檢查撞期）；點「作廢」可釋放場地。</div></li>
+            <li class="guide-item"><span class="guide-num">3</span><div><strong>批量排程與匯出</strong><br>按「批量排程」可一次建立每週／隔週固定借用（含 1F 登記），也可匯出 CSV 備份。</div></li>
+          </ul>
+        `
+      }
+    };
+
+    function openGuide(key) {
+      const g = GUIDE_CONTENT[key] || GUIDE_CONTENT.map;
+      document.getElementById('guideTitle').textContent = g.title;
+      document.getElementById('guideBody').innerHTML = g.html;
+      document.getElementById('guideModal').style.display = 'flex';
+    }
+    function closeGuide() {
+      document.getElementById('guideModal').style.display = 'none';
+    }
 
     const UNIT_PRESETS = ['貳伍堂', 'OHANA', '光中耀組', '花園小組', '格拉森小組', '喜樂多小組'];
     const unitPresetsBox = document.getElementById('unitPresets');
@@ -667,6 +821,17 @@
       unitPresetsBox.querySelectorAll('button').forEach(btn => {
         btn.classList.toggle('active', btn.textContent === cur);
       });
+    }
+
+    const headcountSel = document.getElementById('headcountInput');
+    for (let n = 1; n <= 60; n++) {
+      headcountSel.add(new Option(`${n} 人`, String(n)));
+    }
+    headcountSel.add(new Option('60人以上', '60+'));
+    headcountSel.value = '1';
+
+    function formatHeadcountLabel(val) {
+      return String(val) === '60+' ? '60人以上' : `${val} 人`;
     }
 
     function setProgress(show, title = '處理中...', current = 0, total = 0, sub = '') {
@@ -849,7 +1014,7 @@
         <tr style="${isBookingPast(b) ? 'opacity:0.55;' : ''}">
           <td style="white-space:nowrap;">${b.date}<br><span style="color:var(--muted);">${b.start}–${b.end}</span></td>
           <td>${formatZonesLabel(b.zones)}</td>
-          <td style="white-space:nowrap;">${b.headcount ?? '-'} 人</td>
+          <td style="white-space:nowrap;">${b.headcount == null ? '-' : escapeHtml(formatHeadcountLabel(b.headcount))}</td>
         </tr>
       `).join('');
     }
@@ -1052,7 +1217,7 @@
             <td>${formatZonesLabel(b.zones)}</td>
             <td>
               <strong>${escapeHtml(b.unit)}</strong>（${escapeHtml(b.name || '')}）<br>
-              <span class="detail-note">${b.headcount ?? '-'} 人</span>
+              <span class="detail-note">${b.headcount == null ? '-' : escapeHtml(formatHeadcountLabel(b.headcount))}</span>
             </td>
             <td>
               ${escapeHtml(b.purpose || '—')}
@@ -1329,20 +1494,45 @@
     }
     function closeModal() { document.getElementById('modal').style.display = 'none'; }
 
-    async function submitBooking() {
+    function openConfirmModal() {
       const unit = unitInput.value.trim();
       const name = document.getElementById('nameInput').value.trim();
-      const headcount = Number(document.getElementById('headcountInput').value) || 1;
+      const headcount = headcountSel.value === '60+' ? '60+' : (Number(headcountSel.value) || 1);
       const purpose = document.getElementById('purposeInput').value.trim();
       const notes = document.getElementById('notesInput').value.trim();
       const equipment = Array.from(equipBox.querySelectorAll('input:checked')).map(el => el.value);
+      const zones = Array.from(selected);
+
+      if (!zones.length) return alert('請先選取至少一個 B1 區域');
       if (!unit || !name) return alert('請填寫小組/單位與借用人姓名');
       if (toMin(endSel.value) <= toMin(startSel.value)) return alert('結束時間必須晚於開始時間');
 
-      const payload = {
+      pendingBookingPayload = {
         date: currentDateISO, start: startSel.value, end: endSel.value,
-        zones: Array.from(selected), headcount, purpose, unit, name, equipment, notes
+        zones, headcount, purpose, unit, name, equipment, notes
       };
+
+      const zonesText = zones.map(z => `B1 ${z}區`).join('、');
+      document.getElementById('confirmSummaryBox').innerHTML = `
+        <div class="confirm-row"><span>日期</span><strong>${escapeHtml(formatShortDate(currentDateISO))}（${escapeHtml(currentDateISO)}）</strong></div>
+        <div class="confirm-row"><span>時間</span><strong>${escapeHtml(startSel.value)} – ${escapeHtml(endSel.value)}</strong></div>
+        <div class="confirm-row"><span>區域</span><strong>${escapeHtml(zonesText)}</strong></div>
+        <div class="confirm-row"><span>借用人數</span><strong>${escapeHtml(formatHeadcountLabel(headcount))}</strong></div>
+        <div class="confirm-row"><span>單位 / 姓名</span><strong>${escapeHtml(unit)}（${escapeHtml(name)}）</strong></div>
+      `;
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').style.display = 'none';
+    }
+
+    async function submitBooking() {
+      const payload = pendingBookingPayload;
+      if (!payload) return;
+
+      const confirmBtn = document.getElementById('confirmSubmitBtn');
+      confirmBtn.disabled = true;
 
       if (isApiConfigured()) {
         setProgress(true, '正在送出登記', 0, 0, '檢查撞期與寫入試算表...');
@@ -1353,25 +1543,39 @@
             body: JSON.stringify(payload)
           });
           const data = await res.json();
-          if (!data.ok) { setProgress(false); return alert(data.error === 'CONFLICT' ? `時段撞期：${data.message}` : `送出失敗：${data.error}`); }
+          if (!data.ok) {
+            setProgress(false);
+            confirmBtn.disabled = false;
+            return alert(data.error === 'CONFLICT' ? `時段撞期：${data.message}` : `送出失敗：${data.error}`);
+          }
           await fetchPublicBookings();
-        } catch (err) { setProgress(false); return alert('連線失敗，請稍後再試或檢查 GAS 部署權限'); }
-        finally { setProgress(false); }
+        } catch (err) {
+          setProgress(false);
+          confirmBtn.disabled = false;
+          return alert('連線失敗，請稍後再試或檢查 GAS 部署權限');
+        } finally {
+          setProgress(false);
+          confirmBtn.disabled = false;
+        }
       } else {
         const now = getTaipeiNow();
         const item = { id: 'b-' + Date.now(), ...payload, status: 'active', createdAt: `${now.date} ${now.timeLabel}` };
         bookings.unshift(item); adminBookings.unshift(item);
+        confirmBtn.disabled = false;
       }
 
+      pendingBookingPayload = null;
       selected.clear();
       unitInput.value = '';
       syncUnitPresetActive();
       document.getElementById('nameInput').value = '';
-      document.getElementById('headcountInput').value = '';
+      headcountSel.value = '1';
       document.getElementById('purposeInput').value = '';
       document.getElementById('notesInput').value = '';
       equipBox.querySelectorAll('input:checked').forEach(el => { el.checked = false; });
-      closeModal(); render();
+      closeConfirmModal();
+      closeModal();
+      render();
       if (currentPage === 'public') renderPublicLog();
       if (currentPage === 'admin' && sessionStorage.getItem('pointer_admin_ok') === '1') fetchAdminBookings();
     }
