@@ -238,6 +238,7 @@
     .zone-sub { fill: #374151; font-size: 13.5px; font-weight: 600; pointer-events: none; }
     .zone-sub-time { fill: #991b1b; font-size: 13px; font-weight: 700; pointer-events: none; }
     .zone-sub-unit { fill: #1f2937; font-size: 13.5px; font-weight: 700; pointer-events: none; }
+    .zone-sub-purpose { fill: #4b5563; font-size: 12px; font-weight: 600; pointer-events: none; }
     .pillar { fill: var(--pillar); stroke: #ffffff; stroke-width: 1.5; pointer-events: none; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -875,6 +876,13 @@
 
     function formatHeadcountLabel(val) {
       return String(val) === '60+' ? '60人以上' : `${val} 人`;
+    }
+
+    function formatPublicBusyLabel(b) {
+      const unit = String(b.unit || '').trim();
+      const purpose = String(b.purpose || '').trim();
+      if (unit && purpose && purpose !== unit) return `${unit}・${purpose}`;
+      return unit || purpose || '已借用';
     }
 
     function setProgress(show, title = '處理中...', current = 0, total = 0, sub = '') {
@@ -1537,7 +1545,7 @@
       if (!active.length) { banner.classList.remove('has-busy'); text.innerHTML = `<strong>現在 ${now.timeLabel}</strong>｜B1 目前全部空閒`; }
       else {
         banner.classList.add('has-busy');
-        const list = active.map(b => `${b.zones.map(z => String(z).startsWith('1F-') ? '1F ' + z.replace('1F-', '') + '區' : z + '區').join('/')}（${b.unit || b.purpose || '已借用'}，至 ${b.end}）`).join('、');
+        const list = active.map(b => `${b.zones.map(z => String(z).startsWith('1F-') ? '1F ' + z.replace('1F-', '') + '區' : z + '區').join('/')}（${escapeHtml(formatPublicBusyLabel(b))}，至 ${b.end}）`).join('、');
         text.innerHTML = `<strong>現在 ${now.timeLabel}</strong>｜使用中：${list}`;
       }
     }
@@ -1582,17 +1590,25 @@
         const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
         g.appendChild(shape);
         if (busy) {
-          const busyLabel = String(busy.unit || '').trim() || String(busy.purpose || '').trim() || '已借用';
+          const unitText = String(busy.unit || '').trim() || String(busy.purpose || '').trim() || '已借用';
+          const purposeText = String(busy.purpose || '').trim();
+          const showPurpose = purposeText && purposeText !== unitText;
           const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t1.setAttribute('x', cx); t1.setAttribute('y', cy - 22); t1.setAttribute('text-anchor', 'middle');
+          t1.setAttribute('x', cx); t1.setAttribute('y', showPurpose ? cy - 30 : cy - 22); t1.setAttribute('text-anchor', 'middle');
           t1.setAttribute('class', 'zone-title'); t1.textContent = z.label;
           const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t2.setAttribute('x', cx); t2.setAttribute('y', cy + 4); t2.setAttribute('text-anchor', 'middle');
+          t2.setAttribute('x', cx); t2.setAttribute('y', showPurpose ? cy - 4 : cy + 4); t2.setAttribute('text-anchor', 'middle');
           t2.setAttribute('class', 'zone-sub-time'); t2.textContent = `${busy.start}–${busy.end}`;
           const t3 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t3.setAttribute('x', cx); t3.setAttribute('y', cy + 25); t3.setAttribute('text-anchor', 'middle');
-          t3.setAttribute('class', 'zone-sub-unit'); t3.textContent = busyLabel;
+          t3.setAttribute('x', cx); t3.setAttribute('y', showPurpose ? cy + 18 : cy + 25); t3.setAttribute('text-anchor', 'middle');
+          t3.setAttribute('class', 'zone-sub-unit'); t3.textContent = unitText;
           g.append(t1, t2, t3);
+          if (showPurpose) {
+            const t4 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            t4.setAttribute('x', cx); t4.setAttribute('y', cy + 36); t4.setAttribute('text-anchor', 'middle');
+            t4.setAttribute('class', 'zone-sub-purpose'); t4.textContent = purposeText;
+            g.appendChild(t4);
+          }
         } else {
           const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           t1.setAttribute('x', cx); t1.setAttribute('y', cy - 6); t1.setAttribute('text-anchor', 'middle');
@@ -1607,7 +1623,7 @@
       updateDrawer();
     }
     function handleZoneClick(z, busy) {
-      if (busy) { alert(`${z.label} 在此日期/時段已被「${busy.unit || busy.purpose || '已借用'}」借用（${busy.start}–${busy.end}）。`); return; }
+      if (busy) { alert(`${z.label} 在此日期/時段已被「${formatPublicBusyLabel(busy)}」借用（${busy.start}–${busy.end}）。`); return; }
       if (floor === '1F') { alert(`${z.label}為暫時保留區（${z.sub}），目前不開放直接借用；如需協調請聯繫管理同工。`); return; }
       if (selected.has(z.id)) selected.delete(z.id); else selected.add(z.id);
       render();
