@@ -1262,12 +1262,14 @@
         const equipText = (b.equipment && b.equipment.length) ? escapeHtml(b.equipment.join('、')) : '—';
         const notesText = escapeHtml(b.notes || '—');
         const createdText = escapeHtml(shortCreatedAt(b.createdAt));
+        const cleanName = String(b.name || '').trim();
+        const ownerNameText = cleanName ? `（${escapeHtml(cleanName)}）` : '';
         return `
           <tr style="${isCancelled || isPast ? 'opacity:0.55;' : ''}">
             <td style="white-space:nowrap;">${b.date}<br><span style="color:var(--muted);">${b.start}–${b.end}</span></td>
             <td>${formatZonesLabel(b.zones)}</td>
             <td>
-              <strong>${escapeHtml(b.unit)}</strong>（${escapeHtml(b.name || '')}）<br>
+              <strong>${escapeHtml(b.unit || '—')}</strong>${ownerNameText}<br>
               <span class="detail-note">${b.headcount == null ? '-' : escapeHtml(formatHeadcountLabel(b.headcount))}</span>
             </td>
             <td>
@@ -1349,7 +1351,8 @@
       if (!b) return;
       document.getElementById('editBookingId').value = b.id;
       document.getElementById('editModalTitle').textContent = '編輯借用資料';
-      document.getElementById('editOwnerText').textContent = `${b.unit}（${b.name || ''}）`;
+      const cleanName = String(b.name || '').trim();
+      document.getElementById('editOwnerText').textContent = cleanName ? `${b.unit || '—'}（${cleanName}）` : (b.unit || '—');
       document.getElementById('editDate').value = b.date;
       editStartSel.value = b.start;
       editEndSel.value = b.end;
@@ -1534,7 +1537,7 @@
       if (!active.length) { banner.classList.remove('has-busy'); text.innerHTML = `<strong>現在 ${now.timeLabel}</strong>｜B1 目前全部空閒`; }
       else {
         banner.classList.add('has-busy');
-        const list = active.map(b => `${b.zones.map(z => String(z).startsWith('1F-') ? '1F ' + z.replace('1F-', '') + '區' : z + '區').join('/')}（${b.unit}，至 ${b.end}）`).join('、');
+        const list = active.map(b => `${b.zones.map(z => String(z).startsWith('1F-') ? '1F ' + z.replace('1F-', '') + '區' : z + '區').join('/')}（${b.unit || b.purpose || '已借用'}，至 ${b.end}）`).join('、');
         text.innerHTML = `<strong>現在 ${now.timeLabel}</strong>｜使用中：${list}`;
       }
     }
@@ -1579,6 +1582,7 @@
         const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
         g.appendChild(shape);
         if (busy) {
+          const busyLabel = String(busy.unit || '').trim() || String(busy.purpose || '').trim() || '已借用';
           const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           t1.setAttribute('x', cx); t1.setAttribute('y', cy - 22); t1.setAttribute('text-anchor', 'middle');
           t1.setAttribute('class', 'zone-title'); t1.textContent = z.label;
@@ -1587,7 +1591,7 @@
           t2.setAttribute('class', 'zone-sub-time'); t2.textContent = `${busy.start}–${busy.end}`;
           const t3 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           t3.setAttribute('x', cx); t3.setAttribute('y', cy + 25); t3.setAttribute('text-anchor', 'middle');
-          t3.setAttribute('class', 'zone-sub-unit'); t3.textContent = busy.unit;
+          t3.setAttribute('class', 'zone-sub-unit'); t3.textContent = busyLabel;
           g.append(t1, t2, t3);
         } else {
           const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -1603,7 +1607,7 @@
       updateDrawer();
     }
     function handleZoneClick(z, busy) {
-      if (busy) { alert(`${z.label} 在此日期/時段已被「${busy.unit}」借用（${busy.start}–${busy.end}）。`); return; }
+      if (busy) { alert(`${z.label} 在此日期/時段已被「${busy.unit || busy.purpose || '已借用'}」借用（${busy.start}–${busy.end}）。`); return; }
       if (floor === '1F') { alert(`${z.label}為暫時保留區（${z.sub}），目前不開放直接借用；如需協調請聯繫管理同工。`); return; }
       if (selected.has(z.id)) selected.delete(z.id); else selected.add(z.id);
       render();
