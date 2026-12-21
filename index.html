@@ -643,14 +643,54 @@
 
   <div class="modal-backdrop" id="editModal" onclick="backdropClose(event, 'editModal')">
     <div class="modal">
-      <strong id="editModalTitle">編輯借用時間</strong>
+      <strong id="editModalTitle">編輯借用資料</strong>
       <input type="hidden" id="editBookingId" />
+      <div class="detail-note" style="background:var(--bg);padding:6px 10px;border-radius:8px;border:1px solid var(--line);">
+        所屬單位 / 借用人：<strong id="editOwnerText" style="color:var(--text);">—</strong>（若需更換請直接作廢重登）
+      </div>
       <label>日期 <input type="date" id="editDate" /></label>
       <div class="modal-row2">
         <label>開始時間 <select id="editStartTime"></select></label>
         <label>結束時間 <select id="editEndTime"></select></label>
       </div>
-      <div class="detail-note">儲存時會排除此筆紀錄並重新檢查撞期。</div>
+
+      <div class="rec-map-box">
+        <div class="rec-map-head">
+          <span id="editZonesSummary">已選：—</span>
+          <div class="rec-mini-actions">
+            <button type="button" class="mini-btn active" id="editFloorB1" onclick="switchEditFloor('B1')">B1</button>
+            <button type="button" class="mini-btn" id="editFloor1F" onclick="switchEditFloor('1F')">1F</button>
+            <button type="button" class="mini-btn" onclick="setAllEditZones(true)">全選</button>
+            <button type="button" class="mini-btn" onclick="setAllEditZones(false)">清空</button>
+          </div>
+        </div>
+        <svg class="rec-svg" id="editFloorSvg" viewBox="80 35 460 585">
+          <path d="M 90 40 L 530 40 L 530 430 Q 530 610 350 610 L 90 610 Z"
+                fill="#fcfcfd" stroke="#94a3b8" stroke-width="2.5" />
+          <rect x="90" y="40" width="62" height="62" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="90" y1="40" x2="152" y2="102" stroke="#94a3b8" stroke-width="2" />
+          <rect x="90" y="205" width="68" height="195" fill="#cbd5e1" stroke="#94a3b8" />
+          <g id="editZonesLayer"></g>
+          <g>
+            <rect class="pillar" x="348" y="212" width="26" height="14" rx="2" />
+            <rect class="pillar" x="332" y="368" width="14" height="36" rx="2" />
+            <rect class="pillar" x="150" y="596" width="24" height="14" rx="2" />
+            <rect class="pillar" x="368" y="596" width="26" height="14" rx="2" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="modal-row2">
+        <label>借用人數 <select id="editHeadcountInput"></select></label>
+        <label>用途 <input id="editPurposeInput" placeholder="例如：小組聚會、練團、講座" /></label>
+      </div>
+      <div>
+        <div class="quick-label" style="margin-bottom:3px;">器材需求</div>
+        <div class="equip-grid" id="editEquipBox"></div>
+      </div>
+      <label>備註 <textarea id="editNotesInput" placeholder="例如：需提早開冷氣、桌椅擺設"></textarea></label>
+
+      <div class="detail-note">儲存時會排除此筆紀錄並重新檢查日期、時間與區域是否撞期。</div>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeEditModal()">取消</button>
         <button type="button" class="btn cta" id="editSaveBtn" onclick="submitEditBooking()">儲存修改</button>
@@ -785,7 +825,7 @@
         html: `
           <ul class="guide-list">
             <li class="guide-item"><span class="guide-num">1</span><div><strong>密碼解鎖</strong><br>輸入管理者密碼後按「解鎖查詢」，可檢視完整借用單位、姓名、器材與備註。</div></li>
-            <li class="guide-item"><span class="guide-num">2</span><div><strong>編輯與作廢</strong><br>點「編輯」可調整日期與時間（自動排除自身並檢查撞期）；點「作廢」可釋放場地。</div></li>
+            <li class="guide-item"><span class="guide-num">2</span><div><strong>編輯與作廢</strong><br>點「編輯」可調整日期、時間、區域、人數、用途、器材與備註（保留單位/姓名並檢查撞期）；點「作廢」可釋放場地。</div></li>
             <li class="guide-item"><span class="guide-num">3</span><div><strong>批量排程與匯出</strong><br>按「批量排程」可一次建立每週／隔週固定借用（含 1F 登記），也可匯出 CSV 備份。</div></li>
           </ul>
         `
@@ -824,10 +864,13 @@
     }
 
     const headcountSel = document.getElementById('headcountInput');
+    const editHeadcountSel = document.getElementById('editHeadcountInput');
     for (let n = 1; n <= 60; n++) {
       headcountSel.add(new Option(`${n} 人`, String(n)));
+      editHeadcountSel.add(new Option(`${n} 人`, String(n)));
     }
     headcountSel.add(new Option('60人以上', '60+'));
+    editHeadcountSel.add(new Option('60人以上', '60+'));
     headcountSel.value = '1';
 
     function formatHeadcountLabel(val) {
@@ -919,10 +962,15 @@
 
     const EQUIPMENT_OPTIONS = ['投影機 / 布幕', '麥克風 / 音響', '鋼琴', '電腦'];
     const equipBox = document.getElementById('equipBox');
+    const editEquipBox = document.getElementById('editEquipBox');
     EQUIPMENT_OPTIONS.forEach(item => {
       const lbl = document.createElement('label'); lbl.className = 'equip-item';
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = item;
       lbl.append(cb, document.createTextNode(item)); equipBox.appendChild(lbl);
+
+      const elbl = document.createElement('label'); elbl.className = 'equip-item';
+      const ecb = document.createElement('input'); ecb.type = 'checkbox'; ecb.value = item;
+      elbl.append(ecb, document.createTextNode(item)); editEquipBox.appendChild(elbl);
     });
 
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -982,6 +1030,9 @@
     let recFloor = 'B1';
     const recSelectedZones = new Set(['A', 'B', 'C', 'D', 'E', 'F']);
     const recExcludedDates = new Set();
+
+    let editFloor = 'B1';
+    const editSelectedZones = new Set();
 
     function switchPage(page) {
       currentPage = page;
@@ -1241,14 +1292,83 @@
       }).join('');
     }
 
+    function switchEditFloor(f) {
+      editFloor = f;
+      renderEditMiniMap();
+    }
+
+    function setAllEditZones(selectAll) {
+      const floorKeys = editFloor === 'B1' ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['1F-A', '1F-B', '1F-C'];
+      floorKeys.forEach(k => {
+        if (selectAll) editSelectedZones.add(k);
+        else editSelectedZones.delete(k);
+      });
+      renderEditMiniMap();
+    }
+
+    function renderEditMiniMap() {
+      const layer = document.getElementById('editZonesLayer');
+      layer.innerHTML = '';
+      document.getElementById('editFloorB1').classList.toggle('active', editFloor === 'B1');
+      document.getElementById('editFloor1F').classList.toggle('active', editFloor === '1F');
+
+      const list = editFloor === 'B1' ? B1_ZONES : F1_ZONES;
+      list.forEach(z => {
+        const key = editFloor === 'B1' ? z.id : `1F-${z.id}`;
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const shape = document.createElementNS('http://www.w3.org/2000/svg', z.path ? 'path' : 'rect');
+        if (z.path) shape.setAttribute('d', z.path);
+        else {
+          shape.setAttribute('x', z.x); shape.setAttribute('y', z.y);
+          shape.setAttribute('width', z.w); shape.setAttribute('height', z.h); shape.setAttribute('rx', 12);
+        }
+        shape.setAttribute('class', editSelectedZones.has(key) ? 'zone selected' : 'zone free');
+        shape.onclick = () => {
+          if (editSelectedZones.has(key)) editSelectedZones.delete(key);
+          else editSelectedZones.add(key);
+          renderEditMiniMap();
+        };
+        const cx = z.cx ?? (z.x + z.w / 2), cy = z.cy ?? (z.y + z.h / 2);
+        const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t1.setAttribute('x', cx); t1.setAttribute('y', cy + 6); t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('class', 'zone-title'); t1.textContent = editFloor === 'B1' ? `${z.id}區` : z.label;
+        g.append(shape, t1); layer.appendChild(g);
+      });
+
+      const arr = Array.from(editSelectedZones);
+      const b1 = arr.filter(x => !x.startsWith('1F-')).map(x => `B1 ${x}區`);
+      const f1 = arr.filter(x => x.startsWith('1F-')).map(x => `1F ${x.replace('1F-', '')}區`);
+      const merged = b1.concat(f1);
+      document.getElementById('editZonesSummary').textContent = merged.length
+        ? `已選：${merged.join('、')}`
+        : '尚未選取區域';
+    }
+
     function openEditModal(id) {
       const b = adminBookings.find(x => String(x.id) === String(id));
       if (!b) return;
       document.getElementById('editBookingId').value = b.id;
-      document.getElementById('editModalTitle').textContent = `編輯：${b.unit}（${b.name || ''}）`;
+      document.getElementById('editModalTitle').textContent = '編輯借用資料';
+      document.getElementById('editOwnerText').textContent = `${b.unit}（${b.name || ''}）`;
       document.getElementById('editDate').value = b.date;
       editStartSel.value = b.start;
       editEndSel.value = b.end;
+
+      editSelectedZones.clear();
+      (Array.isArray(b.zones) ? b.zones : []).forEach(z => editSelectedZones.add(String(z)));
+      const hasB1 = Array.from(editSelectedZones).some(z => !z.startsWith('1F-'));
+      const has1F = Array.from(editSelectedZones).some(z => z.startsWith('1F-'));
+      editFloor = (!hasB1 && has1F) ? '1F' : 'B1';
+      renderEditMiniMap();
+
+      const hc = String(b.headcount ?? '1');
+      editHeadcountSel.value = (hc === '60+' || (Number(hc) >= 1 && Number(hc) <= 60)) ? hc : '1';
+      document.getElementById('editPurposeInput').value = b.purpose || '';
+      document.getElementById('editNotesInput').value = b.notes || '';
+
+      const eqSet = new Set(Array.isArray(b.equipment) ? b.equipment : []);
+      editEquipBox.querySelectorAll('input').forEach(cb => { cb.checked = eqSet.has(cb.value); });
+
       document.getElementById('editModal').style.display = 'flex';
     }
 
@@ -1261,31 +1381,39 @@
       const date = document.getElementById('editDate').value;
       const start = editStartSel.value;
       const end = editEndSel.value;
+      const zones = Array.from(editSelectedZones);
+      const headcount = editHeadcountSel.value === '60+' ? '60+' : (Number(editHeadcountSel.value) || 1);
+      const purpose = document.getElementById('editPurposeInput').value.trim();
+      const notes = document.getElementById('editNotesInput').value.trim();
+      const equipment = Array.from(editEquipBox.querySelectorAll('input:checked')).map(el => el.value);
 
       if (!date) return alert('請選擇日期');
+      if (!zones.length) return alert('請至少選取一個區域');
       if (toMin(end) <= toMin(start)) return alert('結束時間必須晚於開始時間');
+
+      const updateFields = { date, start, end, zones, headcount, purpose, equipment, notes };
 
       if (!isApiConfigured()) {
         const t1 = bookings.find(x => String(x.id) === String(id));
-        if (t1) { t1.date = date; t1.start = start; t1.end = end; }
+        if (t1) Object.assign(t1, updateFields);
         const t2 = adminBookings.find(x => String(x.id) === String(id));
-        if (t2) { t2.date = date; t2.start = start; t2.end = end; }
+        if (t2) Object.assign(t2, updateFields);
         closeEditModal(); renderAdminLog(); render(); return;
       }
 
       const btn = document.getElementById('editSaveBtn');
       btn.disabled = true;
-      setProgress(true, '正在更新借用時間', 0, 0, '檢查撞期與寫入試算表...');
+      setProgress(true, '正在更新借用資料', 0, 0, '檢查撞期與寫入試算表...');
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'update', id, pin: ADMIN_PIN, date, start, end })
+          body: JSON.stringify({ action: 'update', id, pin: ADMIN_PIN, ...updateFields })
         });
         const data = await res.json();
         if (!data.ok) {
           setProgress(false);
-          return alert(data.error === 'CONFLICT' ? `時段撞期：${data.message}` : `更新失敗：${data.error}`);
+          return alert(data.error === 'CONFLICT' ? `時段/區域撞期：${data.message}` : `更新失敗：${data.error}`);
         }
         closeEditModal();
         await fetchAdminBookings();
